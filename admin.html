@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新民独立中学 2026 运动会 · 现场录入与大屏导播控制台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <link rel="stylesheet" href="./css/style.css?v=20261202v10" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="arena-bg">
+  <!-- 控制台密码锁遮罩（未解锁前禁止访问） -->
+  <div id="admin-auth-gate" class="no-print" style="position:fixed; inset:0; z-index:9999; background:radial-gradient(circle at top center, #1e1b4b 0%, #060914 70%); display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div style="width:100%; max-width:410px; background:rgba(15,23,42,0.96); border:1.5px solid rgba(56,189,248,0.45); border-radius:20px; padding:28px 26px; text-align:center; box-shadow:0 28px 70px rgba(0,0,0,0.72);">
+      <img src="./Sin Min Logo.png" alt="新民独立中学校徽" style="width:68px; height:68px; object-fit:contain; background:#ffffff; border-radius:14px; padding:5px; margin-bottom:12px;" />
+      <h2 style="margin:0 0 4px; font-size:1.3rem; font-weight:900; color:#ffffff;">🔐 导播控制台安全验证</h2>
+      <div style="font-size:0.82rem; color:#94a3b8; margin-bottom:18px;">亚罗士打新民独立中学 2026 运动会 · 记录台与管理员专用</div>
+      <form id="admin-auth-form" autocomplete="off">
+        <input type="password" id="admin-auth-input" class="input-control" placeholder="请输入管理员密码..." style="width:100%; padding:11px 14px; font-size:1rem; text-align:center; letter-spacing:0.12em; margin-bottom:10px;" autofocus />
+        <div id="admin-auth-err" style="min-height:20px; font-size:0.8rem; color:#f87171; font-weight:700; margin-bottom:8px;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px 14px; font-size:0.95rem; font-weight:800;">🔓 解锁进入控制台</button>
+      </form>
+      <div style="margin-top:14px; display:flex; justify-content:center; gap:12px; font-size:0.78rem;">
+        <a href="./summary.html" style="color:#fde047; text-decoration:none; font-weight:700;">🏆 查看荣耀战报</a>
+        <a href="./live.html" style="color:#7dd3fc; text-decoration:none; font-weight:700;">📱 返回师生查分榜</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var AUTH_KEY = 'sinmin_admin_unlocked_2026';
+      var PASS = 'SINMIN888';
+      var gate = document.getElementById('admin-auth-gate');
+      var form = document.getElementById('admin-auth-form');
+      var inp = document.getElementById('admin-auth-input');
+      var err = document.getElementById('admin-auth-err');
+      function isUnlocked() {
+        try { return sessionStorage.getItem(AUTH_KEY) === '1'; } catch (e) { return false; }
+      }
+      function unlock() {
+        try { sessionStorage.setItem(AUTH_KEY, '1'); } catch (e) {}
+        if (gate) gate.style.display = 'none';
+      }
+      function lock() {
+        try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
+        if (inp) inp.value = '';
+        if (err) err.textContent = '';
+        if (gate) gate.style.display = 'flex';
+        if (inp) setTimeout(function () { inp.focus(); }, 50);
+      }
+      window.__sinminLockAdmin = lock;
+      if (isUnlocked()) {
+        gate.style.display = 'none';
+      }
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var val = (inp.value || '').trim();
+        if (val === PASS) {
+          err.textContent = '';
+          unlock();
+        } else {
+          err.textContent = '❌ 密码错误，请重新输入';
+          inp.value = '';
+          inp.focus();
+        }
+      });
+    })();
+  </script>
+
+  <!-- 顶部导航 -->
+  <header class="top-navbar no-print">
+    <div class="nav-inner">
+      <div class="brand-area">
+        <div class="school-logo-wrap">
+          <img src="./Sin Min Logo.png" alt="新民独立中学校徽" />
+        </div>
+        <div class="brand-title">
+          <h1>
+            <span>新民独立中学 · 现场成绩录入与导播控制台</span>
+            <span class="live-dot">BroadcastChannel 零延迟在线</span>
+          </h1>
+          <p>检录处 / 记录台专用 · 核对无误后再推送至电视大屏，杜绝录入过程误显</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <nav class="page-switcher-bar" aria-label="页面切换与返回">
+          <a href="./index.html" class="switcher-pill" title="返回工作总览首页">⬅ 返回首页</a>
+          <span class="switcher-pill active">🎛️ 控制台</span>
+          <a href="./tv-display.html" class="switcher-pill" title="直接进入电视大屏页">📺 电视大屏</a>
+          <a href="./live.html" target="_blank" class="switcher-pill" title="打开给全校师生看的纯净只读查分页">📱 师生版</a>
+        </nav>
+        <a href="./tv-display.html" target="_blank" class="btn btn-sm btn-primary" title="在新窗口打开大屏以拖动至电视/LED扩展屏">↗ 新窗投屏</a>
+        <button class="btn btn-sm btn-gold" id="btn-open-qr-poster" title="生成并打印给学生与老师扫码查分的 A4 海报">📱 扫码海报</button>
+        <button class="btn btn-sm" id="btn-dl-template">📄 下载模板</button>
+        <button class="btn btn-sm btn-emerald" id="btn-admin-export">⬇️ 导出归档</button>
+        <button class="btn btn-sm" id="btn-cloud-config">☁️ 云端同步</button>
+        <button class="btn btn-sm" id="btn-reset-demo" title="重置为初始演示数据">🔄 重置</button>
+        <button class="btn btn-sm" id="btn-lock-admin" onclick="window.__sinminLockAdmin && window.__sinminLockAdmin()" title="立即锁定控制台" style="border-color:rgba(248,113,113,0.5); color:#fca5a5;">🔒 锁定</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-layout">
+    <!-- 左栏：Excel 导入与项目选择 -->
+    <aside class="admin-sidebar-col no-print" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="glass-panel" style="padding:14px;">
+        <div class="dropzone-box" id="excel-dropzone">
+          <div style="font-size:1.5rem; margin-bottom:4px;">📥</div>
+          <div style="font-weight:700; font-size:0.9rem;">拖入 Excel 报名/成绩表</div>
+          <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px;">支持 .xlsx / .xls / .csv 纯前端批量导入</div>
+          <input type="file" id="admin-excel-input" accept=".xlsx,.xls,.csv" hidden />
+        </div>
+      </div>
+
+      <div class="glass-panel" style="padding:14px;">
+        <div class="section-header" style="margin-bottom:8px;">
+          <h2 class="section-title" style="font-size:0.95rem;">📋 赛事项目列表</h2>
+          <button class="btn btn-sm btn-primary" id="btn-open-new-event">+ 新建</button>
+        </div>
+        <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:6px;" id="admin-day-tabs">
+          <button class="chip-btn active" style="flex:1 1 46%; padding:4px 5px; font-size:0.72rem;" data-admin-day="all">全部赛期</button>
+          <button class="chip-btn" style="flex:1 1 46%; padding:4px 5px; font-size:0.72rem;" data-admin-day="02/12">🔥 02/12 正日</button>
+          <button class="chip-btn" style="flex:1 1 46%; padding:4px 5px; font-size:0.72rem;" data-admin-day="18/11">📅 18/11</button>
+          <button class="chip-btn" style="flex:1 1 46%; padding:4px 5px; font-size:0.72rem;" data-admin-day="early">✓ 15-16/11</button>
+        </div>
+        <div style="display:flex; gap:4px; margin-bottom:10px;" id="admin-div-tabs">
+          <button class="chip-btn active" style="flex:1; padding:4px 6px; font-size:0.74rem;" data-admin-div="all">全部</button>
+          <button class="chip-btn" style="flex:1; padding:4px 6px; font-size:0.74rem;" data-admin-div="senior">高中甲组</button>
+          <button class="chip-btn" style="flex:1; padding:4px 6px; font-size:0.74rem;" data-admin-div="junior">初中乙组</button>
+        </div>
+        <div class="admin-sidebar-events" id="admin-events-list"></div>
+      </div>
+    </aside>
+
+    <div class="admin-resizer no-print" id="resizer-left" title="左右拖动调整左侧栏宽度（双击恢复默认）"></div>
+
+    <!-- 中栏：核心成绩录入与自动计算工作台 -->
+    <section class="glass-panel" style="padding:16px;" id="admin-workspace"></section>
+
+    <div class="admin-resizer no-print" id="resizer-right" title="左右拖动调整右侧导播栏宽度（双击恢复默认）"></div>
+
+    <!-- 右栏：大屏导播遥控与积分速览 -->
+    <aside class="admin-director-col no-print" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="glass-panel" style="padding:14px;">
+        <div class="section-header" style="margin-bottom:8px;">
+          <h3 class="section-title" style="font-size:0.94rem;">📺 电视大屏导播遥控</h3>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="btn btn-sm" id="btn-toggle-director-width" style="padding:2px 7px; font-size:0.7rem;" title="一键切换导播栏宽/窄（也可拖动左边缘自由调宽）">⇔ 加宽</button>
+            <span style="font-size:0.72rem; color:#34d399;" id="director-sync-hint">就绪</span>
+          </div>
+        </div>
+
+        <!-- PiP 电视画面实时状态预览 -->
+        <div class="pip-preview" style="margin-bottom:10px; padding:10px 12px;">
+          <div style="font-size:0.7rem; color:var(--accent-cyan); font-weight:800; letter-spacing:0.08em; margin-bottom:3px;">当前电视机正在显示 (PiP 状态)</div>
+          <div style="font-size:0.94rem; font-weight:800;" id="pip-mode-text">-</div>
+          <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:2px;" id="pip-event-text">-</div>
+        </div>
+
+        <button class="btn btn-gold" style="width:100%; padding:10px 12px; font-size:0.92rem; margin-bottom:10px;" id="btn-push-results-tv">
+          ⚡ 核对无误 · 推送当前成绩到大屏
+        </button>
+
+        <!-- 02/12 当天比赛项目逐场跟进遥控器（单场大字号跑道直推大屏） -->
+        <div id="day-schedule-subctrl" style="margin-bottom:10px; padding:10px 11px; border-radius:12px; background:linear-gradient(180deg, rgba(56,189,248,0.13), rgba(9,14,28,0.82)); border:1px solid rgba(56,189,248,0.42);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:7px;">
+            <span style="font-size:0.78rem; color:#7dd3fc; font-weight:800;">📅 02/12 当天赛程跟进（单组大字跑道）</span>
+            <button type="button" class="btn btn-sm" id="btn-sched-autoflip" style="padding:2px 8px; font-size:0.7rem;" title="赛前可开启每6秒自动轮播下一场跑道；比赛进行中建议保持手动跟随">🔁 逐场轮播: 关</button>
+          </div>
+          <select id="sched-follow-select" class="select-control" style="width:100%; margin-bottom:7px; padding:6px 8px; font-size:0.8rem; font-weight:700;"></select>
+          <div style="display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:5px;">
+            <button type="button" class="btn btn-sm" id="btn-sched-prev" style="padding:6px 7px; font-size:0.73rem; white-space:nowrap;" title="切到上一场并推送跑道到大屏">◀ 上一场</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-sched-push" style="justify-content:center; padding:6px 6px; font-size:0.75rem; font-weight:800; white-space:nowrap; min-width:0;" title="将所选场次的大字号跑道名单锁定显示在电视大屏">📺 发本场跑道</button>
+            <button type="button" class="btn btn-sm" id="btn-sched-next" style="padding:6px 7px; font-size:0.73rem; white-space:nowrap;" title="切到下一场并推送跑道到大屏">下一场 ▶</button>
+          </div>
+        </div>
+
+        <!-- 现场颁奖领奖台独立跟进遥控器（喜庆红金背景 + 2—1—3 实体领奖台对齐 + 锁屏防跳走） -->
+        <div id="podium-ceremony-subctrl" style="margin-bottom:10px; padding:10px 11px; border-radius:12px; background:linear-gradient(180deg, rgba(185,28,28,0.28), rgba(42,6,12,0.88)); border:1px solid rgba(251,191,36,0.52);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:5px; margin-bottom:6px; flex-wrap:wrap;">
+            <span style="font-size:0.78rem; color:#fde047; font-weight:800;">🥇 现场颁奖台跟进（红金背景）</span>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn btn-sm" id="btn-podium-order" style="padding:2px 7px; font-size:0.69rem; border-color:rgba(253,224,71,0.45); color:#fef08a;" title="切换大屏左右站台顺序以对齐实体木箱">⇄ 2-1-3</button>
+              <button type="button" class="btn btn-sm" id="btn-podium-mark-done" style="padding:2px 7px; font-size:0.69rem;" title="标记或取消当前项目「已颁奖」记录">✓ 标已颁</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:4px; margin-bottom:6px;" id="podium-scope-bar">
+            <button type="button" class="chip-btn active" data-pscope="all" style="padding:2px 7px; font-size:0.69rem;">全部已完赛</button>
+            <button type="button" class="chip-btn" data-pscope="today" style="padding:2px 7px; font-size:0.69rem;">🔥 仅02/12</button>
+            <button type="button" class="chip-btn" data-pscope="early" style="padding:2px 7px; font-size:0.69rem;">前期17项</button>
+          </div>
+          <select id="podium-follow-select" class="select-control" style="width:100%; margin-bottom:7px; padding:6px 8px; font-size:0.78rem; font-weight:700; border-color:rgba(251,191,36,0.38);"></select>
+          <div style="display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:5px;">
+            <button type="button" class="btn btn-sm" id="btn-podium-prev" style="padding:6px 7px; font-size:0.73rem; white-space:nowrap;" title="切到上一项并锁屏推送颁奖台">◀ 上一项</button>
+            <button type="button" class="btn btn-sm btn-gold" id="btn-podium-push" style="justify-content:center; padding:6px 6px; font-size:0.75rem; font-weight:800; white-space:nowrap; min-width:0;" title="锁定大屏显示本项目红金领奖台并播放礼花">🥇 发本项颁奖台</button>
+            <button type="button" class="btn btn-sm" id="btn-podium-next" style="padding:6px 7px; font-size:0.73rem; white-space:nowrap;" title="切到下一项并锁屏推送颁奖台">下一项 ▶</button>
+          </div>
+        </div>
+
+        <div style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:6px;">一键切换电视屏幕画面模式（序号 0～9）：</div>
+        <div class="mode-btn-grid" id="director-mode-buttons">
+          <button class="btn btn-sm" data-tv-mode="intro_video" style="grid-column:span 2; justify-content:center; border-color:rgba(168,85,247,0.65); color:#e9d5ff; background:linear-gradient(90deg, rgba(88,28,135,0.42), rgba(30,58,138,0.42));"><span class="mode-num-badge">0</span>🎬 开场短视频（大屏片头）</button>
+          <button class="btn btn-sm" data-tv-mode="standings"><span class="mode-num-badge">1</span>🏆 四队总榜</button>
+          <button class="btn btn-sm" data-tv-mode="all_finals"><span class="mode-num-badge">2</span>📋 当天决赛总览</button>
+          <button class="btn btn-sm" data-tv-mode="trophies"><span class="mode-num-badge">3</span>👑 奖杯颁发细节</button>
+          <button class="btn btn-sm" data-tv-mode="live_results"><span class="mode-num-badge">4</span>⚡ 单项成绩</button>
+          <button class="btn btn-sm" data-tv-mode="startlist"><span class="mode-num-badge">5</span>🏃 决赛名单</button>
+          <button class="btn btn-sm" data-tv-mode="qualifiers"><span class="mode-num-badge">6</span>🎯 预赛晋级</button>
+          <button class="btn btn-sm" data-tv-mode="podium"><span class="mode-num-badge">7</span>🥇 颁奖领奖台</button>
+          <button class="btn btn-sm" data-tv-mode="day_schedule" style="border-color:rgba(56,189,248,0.5); color:#bae6fd;"><span class="mode-num-badge">8</span>📅 当天赛程跑道</button>
+          <button class="btn btn-sm" data-tv-mode="qr_poster" style="grid-column:span 2; justify-content:center; border-color:rgba(251,191,36,0.55); color:#fde047;"><span class="mode-num-badge">9</span>📱 嘉宾扫码查分二维码 (QR Code)</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border-subtle);">
+          <div style="display:flex; flex-direction:column; gap:7px; padding:9px 10px; border-radius:10px; background:rgba(9,14,28,0.68); border:1px solid rgba(148,163,184,0.18);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-emerald" id="btn-remote-autocycle" style="flex:1; min-width:136px; justify-content:center; font-size:0.75rem;" title="一键遥控本地与线上大屏是否开启自动轮播">🔄 自动轮播: 开 (0➔1➔3➔4➔7)</button>
+              <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.75rem; color:var(--text-secondary); white-space:nowrap;">
+                <span>⏱️停留</span>
+                <input type="number" id="input-push-hold-sec" class="input-control input-mono" min="5" max="300" step="1" value="15" style="width:50px; padding:4px 4px; font-size:0.76rem; text-align:center;" title="推送新画面后停留多少秒再恢复轮播" />
+                <span>秒</span>
+              </label>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding-top:5px; border-top:1px dashed rgba(148,163,184,0.16);">
+              <span style="font-size:0.72rem; color:var(--text-secondary);">点选轮播序号：</span>
+              <div class="cycle-num-bar" id="admin-cycle-nums">
+                <button type="button" class="cycle-num-pill is-selected" data-cycle-num="0" title="0 🎬 开场短视频 (播完自动接下一画面)">0</button>
+                <button type="button" class="cycle-num-pill is-selected" data-cycle-num="1" title="1 🏆 四队总榜 (10秒)">1</button>
+                <button type="button" class="cycle-num-pill" data-cycle-num="2" title="2 📋 当天决赛总览 (每页8秒)">2</button>
+                <button type="button" class="cycle-num-pill is-selected" data-cycle-num="3" title="3 👑 奖杯颁发细节 (15秒)">3</button>
+                <button type="button" class="cycle-num-pill is-selected" data-cycle-num="4" title="4 ⚡ 已完赛单项成绩 (各6秒)">4</button>
+                <button type="button" class="cycle-num-pill" data-cycle-num="5" title="5 🏃 决赛出场名单 (各6秒)">5</button>
+                <button type="button" class="cycle-num-pill" data-cycle-num="6" title="6 🎯 预赛晋级道次 (各6秒)">6</button>
+                <button type="button" class="cycle-num-pill is-selected" data-cycle-num="7" title="7 🥇 颁奖典礼领奖台 (各4秒)">7</button>
+                <button type="button" class="cycle-num-pill" data-cycle-num="8" title="8 📅 02/12 当天赛程跑道 (各场跑道+选手特写)">8</button>
+                <button type="button" class="cycle-num-pill" data-cycle-num="9" title="9 📱 嘉宾扫码查分二维码 (12秒)">9</button>
+                <button type="button" class="cycle-num-pill" id="btn-reset-cycle-nums" style="font-family:var(--font-body); font-size:0.68rem; padding:0 6px; color:#7dd3fc;" title="恢复默认 0➔1➔3➔4➔7">默认</button>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding-top:5px; border-top:1px dashed rgba(148,163,184,0.16);">
+              <span style="font-size:0.72rem; color:var(--text-secondary);">完赛轮播范围：</span>
+              <div style="display:flex; gap:4px;" id="admin-finals-scope">
+                <button type="button" class="chip-btn active" data-fscope="today" style="padding:2px 8px; font-size:0.7rem;" title="模式 2/4/7 仅展示 02/12 运动会正日完赛项目，不混入前期赛果">🔥 仅02/12正日</button>
+                <button type="button" class="chip-btn" data-fscope="early" style="padding:2px 8px; font-size:0.7rem;" title="回顾 15–18/11 前期已完赛 17 项">前期17项</button>
+                <button type="button" class="chip-btn" data-fscope="all" style="padding:2px 8px; font-size:0.7rem;" title="包含前期与正日全部完赛项目">全部</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;">
+            <button type="button" class="btn btn-sm btn-emerald" id="btn-celebrate-top3" style="justify-content:center; font-size:0.75rem; padding:7px 6px;" title="切到领奖台显示头3名并播放庆祝礼花">🥇 庆祝头3名+礼花</button>
+            <button type="button" class="btn btn-sm btn-gold" id="btn-celebrate-record" style="justify-content:center; font-size:0.75rem; padding:7px 6px;" title="弹出金色全屏「破大会纪录」横幅与金色礼花">⚡ 破大会纪录横幅</button>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; cursor:pointer; color:var(--text-secondary);">
+            <input type="checkbox" id="chk-auto-tts" />
+            <span>推送成绩时在本机自动语音播报前三名</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 紧急检录通知广播 -->
+      <div class="glass-panel" style="padding:16px;">
+        <h3 class="section-title" style="font-size:0.95rem; margin-bottom:10px;">📢 电视顶部紧急检录广播</h3>
+        <input type="text" id="input-urgent-notice" class="input-control" style="width:100%; margin-bottom:8px;" placeholder="例：请女子乙组 100米决赛选手立即至检录处！" />
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm btn-danger" style="flex:1;" id="btn-push-notice">推送插播</button>
+          <button class="btn btn-sm" id="btn-clear-notice">撤下通知</button>
+        </div>
+      </div>
+
+      <!-- 四队实时总分与奖牌速览 -->
+      <div class="glass-panel" style="padding:16px;">
+        <h3 class="section-title" style="font-size:0.95rem; margin-bottom:10px;">🔥 四队实时总分与奖牌速览</h3>
+        <div id="admin-mini-standings" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 新建项目模态框 -->
+  <div class="modal-backdrop" id="new-event-modal">
+    <div class="glass-panel modal-card animate__animated animate__zoomIn animate__faster">
+      <div class="section-header">
+        <h3 class="section-title">➕ 新建比赛项目</h3>
+        <button class="btn btn-sm" id="btn-close-new-ev">✕ 关闭</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <label style="font-size:0.82rem; color:var(--text-secondary);">项目名称
+          <input type="text" id="new-ev-name" class="input-control" style="width:100%; margin-top:4px;" placeholder="例：400米 / 三级跳远" />
+        </label>
+        <label style="font-size:0.82rem; color:var(--text-secondary);">组别
+          <select id="new-ev-group" class="select-control" style="width:100%; margin-top:4px;">
+            <option value="男甲">男甲 (高中)</option>
+            <option value="女甲">女甲 (高中)</option>
+            <option value="男乙">男乙 (初中)</option>
+            <option value="女乙">女乙 (初中)</option>
+          </select>
+        </label>
+        <label style="font-size:0.82rem; color:var(--text-secondary);">项目类型
+          <select id="new-ev-type" class="select-control" style="width:100%; margin-top:4px;">
+            <option value="track">径赛 (时间越短越好)</option>
+            <option value="field">田赛 (远度/高度越高越好，3次试跳)</option>
+            <option value="relay">接力赛 (团体 10-7-5-3-1)</option>
+            <option value="tug">拔河赛 (团体 10-7-5-3-1)</option>
+          </select>
+        </label>
+        <label style="font-size:0.82rem; color:var(--text-secondary);">实体奖牌规则 (章程 9)
+          <select id="new-ev-medal-rule" class="select-control" style="width:100%; margin-top:4px;">
+            <option value="individual">个人项目 (前3名各1面)</option>
+            <option value="relay">接力赛 (前3名各5面)</option>
+            <option value="tug_or_grand">拔河 / 大队接力 (前3名各8面)</option>
+          </select>
+        </label>
+        <label style="font-size:0.82rem; color:var(--text-secondary);">大会纪录（可选）
+          <input type="text" id="new-ev-record" class="input-control" style="width:100%; margin-top:4px;" placeholder="例：52.30 或 5.45" />
+        </label>
+        <label style="font-size:0.82rem; color:var(--text-secondary);">比赛时间（可选）
+          <input type="text" id="new-ev-time" class="input-control" style="width:100%; margin-top:4px;" placeholder="例：14:30" />
+        </label>
+      </div>
+      <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;">
+          <input type="checkbox" id="new-ev-60m" />
+          <span>60米项目 (启用 6 条决赛道次 4-3-2-5-1-6 规则)</span>
+        </label>
+        <button class="btn btn-primary" id="btn-create-event">确认创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 云端 GitHub & Google Sheets 同步配置模态框 -->
+  <div class="modal-backdrop" id="cloud-modal">
+    <div class="glass-panel modal-card animate__animated animate__zoomIn animate__faster">
+      <div class="section-header">
+        <h3 class="section-title">☁️ 云端同步设置（手机端浏览联动）</h3>
+        <button class="btn btn-sm" id="btn-close-cloud">✕ 关闭</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="padding:12px; border-radius:12px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28);">
+          <div style="font-weight:800; font-size:0.88rem; color:#7dd3fc; margin-bottom:8px;">方案 A：GitHub Pages 直推同步（供全校师生手机浏览）</div>
+          <div id="local-git-banner" style="display:none; padding:8px 10px; margin-bottom:8px; border-radius:8px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.45); color:#6ee7b7; font-size:0.78rem; font-weight:700; line-height:1.5;">
+            ✓ 本机免 Token 自动同步已启用：直接调用本电脑已登录的 Git 账号推送到 GitHub，无需填写下方 Token！
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <label style="font-size:0.8rem; color:var(--text-secondary);">
+              GitHub 仓库 (格式：用户名/仓库名)：
+              <input type="text" id="cloud-gh-repo" class="input-control input-mono" style="width:100%; margin-top:4px;" placeholder="felixyu9722/sinmin-sports-2026" />
+            </label>
+            <label style="font-size:0.8rem; color:var(--text-secondary);">
+              GitHub Token（仅保存在本机浏览器，不上传；用于自动更新 <code>data/live-state.json</code>）：
+              <input type="password" id="cloud-gh-token" class="input-control input-mono" style="width:100%; margin-top:4px;" placeholder="ghp_... 或 github_pat_..." />
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; cursor:pointer;">
+              <input type="checkbox" id="cloud-gh-autopush" />
+              <span>推送大屏时自动同步更新 GitHub 手机端成绩</span>
+            </label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" id="btn-push-gh-now">☁️ 立即同步到 GitHub</button>
+              <button class="btn btn-sm" id="btn-dl-state-json">💾 导出 live-state.json</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:12px; border-radius:12px; background:rgba(15,23,42,0.55); border:1px solid var(--border-subtle);">
+          <div style="font-weight:800; font-size:0.88rem; color:#e2e8f0; margin-bottom:8px;">方案 B：Google Sheets 同步（可选）</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <label style="font-size:0.8rem; color:var(--text-secondary);">
+              Google Apps Script Web App URL (推送写入表格)：
+              <input type="url" id="cloud-webhook-url" class="input-control" style="width:100%; margin-top:4px;" placeholder="https://script.google.com/macros/s/.../exec" />
+            </label>
+            <label style="font-size:0.8rem; color:var(--text-secondary);">
+              Google Sheets 已发布 CSV 链接 (从表格拉取)：
+              <input type="url" id="cloud-csv-url" class="input-control" style="width:100%; margin-top:4px;" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" />
+            </label>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button class="btn btn-sm" id="btn-pull-cloud-now">从 CSV 拉取</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end;">
+          <button class="btn btn-emerald" id="btn-save-cloud">✓ 保存全部云端配置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 师生扫码查分 A4 海报模态框 -->
+  <div class="modal-backdrop" id="qr-poster-modal">
+    <div class="glass-panel modal-card animate__animated animate__zoomIn animate__faster" style="max-width:560px;">
+      <div class="section-header no-print">
+        <h3 class="section-title">📱 师生扫码查分海报（A4 一键打印）</h3>
+        <button class="btn btn-sm" id="btn-close-qr-poster">✕ 关闭</button>
+      </div>
+
+      <div class="no-print" style="display:flex; gap:8px; margin-bottom:14px; align-items:center;">
+        <input type="url" id="qr-target-url" class="input-control" style="flex:1; font-size:0.8rem;" value="https://felixyu9722.github.io/sinmin-sports-2026/live.html" />
+        <button class="btn btn-sm" id="btn-regen-qr">更新二维码</button>
+        <button class="btn btn-sm btn-primary" id="btn-print-qr-poster">🖨️ 打印 A4 海报</button>
+      </div>
+
+      <div id="qr-poster-printable" style="background:#ffffff; color:#0f172a; border-radius:16px; padding:28px 24px; text-align:center; border:2px solid #e2e8f0;">
+        <img src="./Sin Min Logo.png" alt="新民独立中学校徽" style="width:76px; height:76px; object-fit:contain; margin-bottom:10px;" />
+        <h2 style="margin:0; font-size:1.6rem; font-weight:900; color:#0f172a;">新民独立中学 2026 年度运动会</h2>
+        <div style="font-size:0.82rem; color:#475569; letter-spacing:0.08em; margin-top:4px;">SIN MIN MIDDLE SCHOOL ANNUAL SPORTS MEET</div>
+
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; max-width:260px; margin:16px auto;">
+          <div style="height:6px; border-radius:999px; background:#ff2a4b;"></div>
+          <div style="height:6px; border-radius:999px; background:#ffc700;"></div>
+          <div style="height:6px; border-radius:999px; background:#2979ff;"></div>
+          <div style="height:6px; border-radius:999px; background:#00e676;"></div>
+        </div>
+
+        <div style="display:inline-block; padding:14px; border-radius:14px; border:2px solid #cbd5e1; background:#ffffff; margin:6px 0 14px;">
+          <div id="qr-code-container" style="display:flex; align-items:center; justify-content:center; min-width:220px; min-height:220px;"></div>
+        </div>
+
+        <div style="font-size:1.2rem; font-weight:900; color:#0f172a; margin-bottom:6px;">📱 手机扫码 · 实时查看赛程与成绩</div>
+        <div style="font-size:0.88rem; color:#334155; line-height:1.6;">
+          红黄蓝青实时总积分榜 · 破纪录英雄榜<br/>
+          输入 4 位运动员编号或姓名，立即查看个人战绩
+        </div>
+        <div id="qr-url-caption" style="margin-top:12px; font-family:monospace; font-size:0.76rem; color:#64748b; word-break:break-all;">
+          https://felixyu9722.github.io/sinmin-sports-2026/live.html
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成绩单 / 现场图片放大对照弹窗 -->
+  <div class="modal-backdrop" id="photo-zoom-modal">
+    <div class="glass-panel modal-card" style="max-width:960px;">
+      <div class="section-header" style="margin-bottom:10px;">
+        <h3 class="section-title" id="photo-zoom-title">📷 成绩单 / 现场图片放大对照</h3>
+        <button class="btn btn-sm" id="btn-close-photo-zoom">✕ 关闭</button>
+      </div>
+      <div style="text-align:center; background:rgba(9,14,28,0.8); padding:10px; border-radius:12px;">
+        <img id="photo-zoom-img" src="" alt="放大图片" style="max-width:100%; max-height:76vh; border-radius:8px; object-fit:contain;" />
+      </div>
+    </div>
+  </div>
+
+  <datalist id="sinmin-student-datalist"></datalist>
+  <script src="./student-directory/students-map.js"></script>
+  <script src="./js/core.js?v=20261202v10"></script>
+  <script>
+    (function () {
+      var S = window.SinMinSports;
+      var state = S.loadState();
+      var tvCmd = S.loadTvCommand(state);
+      var selectedEventId = (state.events[0] && state.events[0].id) || '';
+      var activeStage = 'final'; // 'final' | 'prelim'
+      var sidebarDayFilter = 'all'; // 'all' | '02/12' | '18/11' | 'early'
+      var sidebarDivFilter = 'all'; // 'all' | 'senior' | 'junior'
+      var podiumScope = 'all'; // 'all' | 'today' | 'early'
+      var AWARDED_STORE_KEY = 'sinmin_sports_2026_awarded_v1';
+      var awardedMap = {};
+      try { awardedMap = JSON.parse(localStorage.getItem(AWARDED_STORE_KEY) || '{}') || {}; } catch (e) { awardedMap = {}; }
+      function saveAwardedMap() {
+        try { localStorage.setItem(AWARDED_STORE_KEY, JSON.stringify(awardedMap)); } catch (e) {}
+      }
+      function getPodiumEligibleEvents() {
+        return (state.events || []).filter(function (ev) {
+          var hasTop = ev.status === 'finished' || (ev.finalEntries || []).some(function (x) {
+            return x && (String(x.result || '').trim() || String(x.attempt1 || '').trim() || String(x.attempt2 || '').trim() || String(x.attempt3 || '').trim());
+          });
+          if (!hasTop) return false;
+          if (podiumScope === 'today') return S.getEventDayBucket(ev) === '02/12';
+          if (podiumScope === 'early') return S.getEventDayBucket(ev) !== '02/12';
+          return true;
+        });
+      }
+
+      // 加载本地学生名册自动联想（若存在于本机 student-directory）
+      (function populateStudentDatalist() {
+        var dl = document.getElementById('sinmin-student-datalist');
+        var list = S.getLocalStudents();
+        if (!dl || list.length === 0) return;
+        dl.innerHTML = list.map(function (st) {
+          return '<option value="' + S.escapeHtml(st.name) + '" label="' + S.escapeHtml(st.className + ' · ' + (st.gender === 'F' ? '女' : '男') + ' · ' + st.id) + '"></option>';
+        }).join('');
+      })();
+
+      function getSelectedEvent() {
+        var ev = (state.events || []).find(function (e) { return e.id === selectedEventId; });
+        if (!ev && state.events.length > 0) {
+          ev = state.events[0];
+          selectedEventId = ev.id;
+        }
+        return ev || null;
+      }
+
+      function renderEventsSidebar() {
+        var listEl = document.getElementById('admin-events-list');
+        var list = (state.events || []).filter(function (ev) {
+          var sch = String(ev.scheduleTime || '');
+          if (sidebarDayFilter === '02/12' && sch.indexOf('02/12') === -1) return false;
+          if (sidebarDayFilter === '18/11' && sch.indexOf('18/11') === -1) return false;
+          if (sidebarDayFilter === 'early' && sch.indexOf('15/11') === -1 && sch.indexOf('16/11') === -1) return false;
+          if (sidebarDivFilter === 'senior') return ev.group === '男甲' || ev.group === '女甲';
+          if (sidebarDivFilter === 'junior') return ev.group === '男乙' || ev.group === '女乙';
+          return true;
+        });
+        if (list.length === 0) {
+          listEl.innerHTML = '<div style="padding:16px; text-align:center; font-size:0.8rem; color:var(--text-secondary);">该赛期与学部筛选下暂无项目</div>';
+          return;
+        }
+        listEl.innerHTML = list.map(function (ev) {
+          var isSelected = ev.id === selectedEventId;
+          var divLabel = S.getDivisionLabel(ev.group);
+          var divStyle = divLabel === '高中'
+            ? 'background:rgba(56,189,248,0.16); color:#7dd3fc;'
+            : (divLabel === '全校公开' ? 'background:rgba(168,85,247,0.2); color:#d8b4fe;' : 'background:rgba(16,185,129,0.16); color:#34d399;');
+          var divText = ev.group === '公开' ? '全校公开' : (divLabel + ' · ' + S.escapeHtml(ev.group));
+          var badge = ev.status === 'finished'
+            ? '<span style="color:#34d399; font-size:0.72rem;">✓ 已完赛</span>'
+            : (ev.status === 'prelims_done'
+              ? '<span style="color:#fbbf24; font-size:0.72rem;">⏳ 预赛已录</span>'
+              : '<span style="color:#7dd3fc; font-size:0.72rem;">🕒 待赛</span>');
+          return (
+            '<button class="event-selector-item ' + (isSelected ? 'active' : '') + '" data-ev-id="' + ev.id + '">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
+                '<span class="skew-tag" style="' + divStyle + ' padding:2px 7px; font-size:0.72rem;"><span>' + divText + '</span></span>' +
+                badge +
+              '</div>' +
+              '<div style="font-weight:700; font-size:0.92rem;">' + S.escapeHtml(ev.name) + (ev.eventPhoto ? ' <span title="已附照片">📸</span>' : '') + '</div>' +
+              '<div style="font-size:0.72rem; color:var(--text-secondary); margin-top:2px;">' +
+                (ev.scheduleTime ? '<span style="color:#cbd5e1;">🕒 ' + S.escapeHtml(ev.scheduleTime) + '</span><br/>' : '') +
+                '决赛 ' + (ev.finalEntries ? ev.finalEntries.length : 0) + ' 人' +
+                (ev.prelimEntries && ev.prelimEntries.length ? ' · 预赛 ' + ev.prelimEntries.length + ' 人' : '') +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('admin-day-tabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-admin-day]');
+        if (!btn) return;
+        sidebarDayFilter = btn.getAttribute('data-admin-day');
+        document.querySelectorAll('#admin-day-tabs .chip-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        renderEventsSidebar();
+      });
+
+      document.getElementById('admin-div-tabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-admin-div]');
+        if (!btn) return;
+        sidebarDivFilter = btn.getAttribute('data-admin-div');
+        document.querySelectorAll('#admin-div-tabs .chip-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        renderEventsSidebar();
+      });
+
+      function renderDirectorPanel() {
+        var resolvedMode = tvCmd.mode === 'mvp' ? 'trophies' : tvCmd.mode;
+        var modeInfo = S.TV_MODES[resolvedMode] || S.TV_MODES.standings;
+        document.getElementById('pip-mode-text').textContent = modeInfo.icon + ' ' + modeInfo.label;
+        var tvEv = (state.events || []).find(function (e) { return e.id === tvCmd.eventId; });
+        document.getElementById('pip-event-text').textContent = tvEv ? ('当前关联项目：' + tvEv.group + ' ' + tvEv.name) : '全校实时总积分大屏';
+
+        document.querySelectorAll('#director-mode-buttons [data-tv-mode]').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-tv-mode') === resolvedMode);
+        });
+
+        var schedSel = document.getElementById('sched-follow-select');
+        if (schedSel) {
+          var dayEvs = (state.events || []).filter(function (e) { return S.getEventDayBucket(e) === '02/12'; });
+          var curTargetId = (dayEvs.some(function (e) { return e.id === selectedEventId; }) ? selectedEventId : '') ||
+            (dayEvs.some(function (e) { return e.id === tvCmd.eventId; }) ? tvCmd.eventId : '') ||
+            (dayEvs[0] && dayEvs[0].id) || '';
+          schedSel.innerHTML = dayEvs.map(function (ev, idx) {
+            var shortSch = String(ev.scheduleTime || '').replace(/^02\/12\s*/, '');
+            var mark = ev.status === 'finished' ? '✓ ' : '';
+            return '<option value="' + ev.id + '" ' + (ev.id === curTargetId ? 'selected' : '') + '>' +
+              mark + (idx + 1) + '. ' + S.escapeHtml(shortSch + ' ｜ ' + ev.group + ' ' + ev.name) +
+              '</option>';
+          }).join('');
+        }
+        var flipOn = tvCmd.mode === 'day_schedule' && tvCmd.scheduleAutoFlip === true;
+        var flipBtn = document.getElementById('btn-sched-autoflip');
+        if (flipBtn) {
+          flipBtn.textContent = flipOn ? '🔁 逐场轮播: 开' : '🔁 逐场轮播: 关';
+          flipBtn.classList.toggle('btn-emerald', flipOn);
+        }
+
+        // 现场颁奖领奖台独立跟进下拉框与状态刷新
+        var podSel = document.getElementById('podium-follow-select');
+        if (podSel) {
+          var podList = getPodiumEligibleEvents();
+          var prevPodVal = podSel.value;
+          var curPodId = (podList.some(function (e) { return e.id === tvCmd.eventId && tvCmd.mode === 'podium'; }) ? tvCmd.eventId : '') ||
+            (podList.some(function (e) { return e.id === prevPodVal; }) ? prevPodVal : '') ||
+            (podList.some(function (e) { return e.id === selectedEventId; }) ? selectedEventId : '') ||
+            (podList[0] && podList[0].id) || '';
+          if (podList.length === 0) {
+            podSel.innerHTML = '<option value="">（当前筛选范围内暂无已完赛项目）</option>';
+          } else {
+            podSel.innerHTML = podList.map(function (ev, idx) {
+              var comp = S.calculateEntries(ev.finalEntries || [], ev, true);
+              var n1 = comp.find(function (x) { return x.rank === 1; });
+              var n2 = comp.find(function (x) { return x.rank === 2; });
+              var n3 = comp.find(function (x) { return x.rank === 3; });
+              var topPreview = [n1 ? ('🥇' + n1.name) : '', n2 ? ('🥈' + n2.name) : '', n3 ? ('🥉' + n3.name) : ''].filter(Boolean).join(' ');
+              var doneTag = awardedMap[ev.id] ? '[已颁✓] ' : '';
+              var dayTag = S.getEventDayBucket(ev) === '02/12' ? '🔥' : '';
+              return '<option value="' + ev.id + '" ' + (ev.id === curPodId ? 'selected' : '') + '>' +
+                doneTag + (idx + 1) + '. ' + dayTag + S.escapeHtml(ev.group + ' ' + ev.name + (topPreview ? ('｜' + topPreview) : '')) +
+                '</option>';
+            }).join('');
+          }
+          var orderBtn = document.getElementById('btn-podium-order');
+          var curOrder = (tvCmd.podiumOrder === '312') ? '312' : '213';
+          if (orderBtn) {
+            orderBtn.textContent = curOrder === '312' ? '⇄ 3-1-2' : '⇄ 2-1-3';
+          }
+          var doneBtn = document.getElementById('btn-podium-mark-done');
+          if (doneBtn) {
+            var isAwarded = !!(curPodId && awardedMap[curPodId]);
+            doneBtn.textContent = isAwarded ? '✅ 已颁' : '✓ 标已颁';
+            doneBtn.classList.toggle('btn-emerald', isAwarded);
+          }
+          document.querySelectorAll('#podium-scope-bar [data-pscope]').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-pscope') === podiumScope);
+          });
+        }
+
+        document.getElementById('input-urgent-notice').value = tvCmd.urgentNotice || '';
+        var activeCycleNums = getNormalizedCycleNumbers(tvCmd.cycleNumbers);
+        var seqLabel = activeCycleNums.join('➔');
+        var remoteCycleOn = tvCmd.autoCycle !== false;
+        var cycleBtn = document.getElementById('btn-remote-autocycle');
+        if (cycleBtn) {
+          cycleBtn.textContent = remoteCycleOn ? ('🔄 自动轮播: 开 (' + seqLabel + ')') : ('⏸ 自动轮播: 关 (' + seqLabel + ')');
+          cycleBtn.classList.toggle('btn-emerald', remoteCycleOn);
+        }
+        document.querySelectorAll('#admin-cycle-nums [data-cycle-num]').forEach(function (pill) {
+          var n = Number(pill.getAttribute('data-cycle-num'));
+          pill.classList.toggle('is-selected', activeCycleNums.indexOf(n) !== -1);
+        });
+        var curFScope = (tvCmd.finalsScope === 'all' || tvCmd.finalsScope === 'early') ? tvCmd.finalsScope : 'today';
+        document.querySelectorAll('#admin-finals-scope [data-fscope]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-fscope') === curFScope);
+        });
+        var holdInput = document.getElementById('input-push-hold-sec');
+        if (holdInput && document.activeElement !== holdInput) {
+          holdInput.value = Math.max(5, Math.min(300, Number(tvCmd.pushHoldSeconds) || 15));
+        }
+
+        var standings = S.computeStandings(state);
+        var miniEl = document.getElementById('admin-mini-standings');
+        miniEl.innerHTML = standings.rankedTeams.map(function (t) {
+          return (
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:rgba(9,14,28,0.7); border:1px solid rgba(148,163,184,0.14);">' +
+              '<div style="display:flex; align-items:center; gap:7px;">' +
+                '<span class="bib-dot team-dot-' + t.id + '"></span>' +
+                '<strong>' + S.escapeHtml(t.name) + '</strong>' +
+                '<span style="font-family:var(--font-display); font-weight:800; color:' + t.color + ';">' + t.points + '分</span>' +
+              '</div>' +
+              '<div style="font-size:0.76rem; color:var(--text-secondary); display:flex; gap:6px; font-family:var(--font-mono);">' +
+                '<span style="color:var(--gold);">🥇' + t.gold + '</span>' +
+                '<span style="color:var(--silver);">🥈' + t.silver + '</span>' +
+                '<span style="color:var(--bronze);">🥉' + t.bronze + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderWorkspace() {
+        var ws = document.getElementById('admin-workspace');
+        var ev = getSelectedEvent();
+        if (!ev) {
+          ws.innerHTML = '<div style="padding:40px; text-align:center; color:var(--text-secondary);">请从左侧选择或新建一个比赛项目。</div>';
+          return;
+        }
+
+        // 若当前项目只有预赛数据且无决赛数据，自动切到预赛页签
+        if ((!ev.finalEntries || ev.finalEntries.length === 0) && ev.prelimEntries && ev.prelimEntries.length > 0 && activeStage !== 'prelim') {
+          activeStage = 'prelim';
+        }
+
+        var dnsWarnings = S.getDnsDisqualifications(state).warnings;
+        var isField = ev.type === 'field';
+        var entriesList = activeStage === 'prelim' ? (ev.prelimEntries || []) : (ev.finalEntries || []);
+
+        // 实时预演计算名次、得分与破纪录
+        var previewMap = {};
+        if (activeStage === 'prelim') {
+          var qInfo = S.computePrelimQualifiers(ev);
+          qInfo.entries.forEach(function (item) {
+            previewMap[(item.bib || '') + '_' + (item.lane || '') + '_' + (item.heat || 1)] = item;
+          });
+        } else {
+          var fComputed = S.calculateEntries(ev.finalEntries || [], ev, true);
+          fComputed.forEach(function (item) {
+            previewMap[(item.bib || '') + '_' + (item.lane || '') + '_' + (item._origIdx)] = item;
+          });
+        }
+
+        var tableBodyHtml = entriesList.map(function (entry, idx) {
+          var key = activeStage === 'prelim'
+            ? ((entry.bib || '') + '_' + (entry.lane || '') + '_' + (entry.heat || 1))
+            : ((entry.bib || '') + '_' + (entry.lane || '') + '_' + idx);
+          var calc = previewMap[key] || {};
+          var tid = S.normalizeTeamId(entry.team);
+          var grp = entry.group || ev.group;
+          var dnsWarn = dnsWarnings[ev.id + '|' + entry.bib];
+
+          var previewBadge = '';
+          if (activeStage === 'prelim') {
+            previewBadge = (calc.heatRank ? ('组第' + calc.heatRank + ' ') : '') +
+              (calc.qualBadge ? '<span class="badge-q-big">✓ 晋级决赛</span>' : '');
+          } else {
+            if (calc.rank) {
+              previewBadge += '<strong style="color:' + (calc.rank === 1 ? 'var(--gold)' : '#e2e8f0') + ';">第' + calc.rank + '名</strong> ';
+            }
+            if (calc.points > 0) {
+              previewBadge += '<span style="color:#34d399; font-weight:700;">+' + calc.points + '分</span> ';
+            }
+            if (calc.isRecord) {
+              previewBadge += '<span class="badge-record">NR</span> ';
+            }
+          }
+
+          var resultInputsHtml = '';
+          if (isField) {
+            if (ev.name && ev.name.indexOf('跳高') !== -1) {
+              resultInputsHtml = (
+                '<div style="display:flex; gap:4px; flex-wrap:wrap;">' +
+                  '<input type="text" class="input-control input-mono" style="width:62px; padding:4px 5px; font-size:0.8rem;" data-field="result" data-idx="' + idx + '" value="' + S.escapeHtml(entry.result || '') + '" placeholder="最佳m" />' +
+                  '<input type="text" class="input-control" style="width:92px; padding:4px 5px; font-size:0.78rem;" data-field="note" data-idx="' + idx + '" value="' + S.escapeHtml(entry.note || '') + '" placeholder="跃高记录" />' +
+                '</div>'
+              );
+            } else {
+              resultInputsHtml = (
+                '<div style="display:grid; grid-template-columns:repeat(3, 50px); gap:3px;">' +
+                  '<input type="text" class="input-control input-mono" style="width:50px; padding:3px 4px; font-size:0.78rem;" data-field="attempt1" data-idx="' + idx + '" value="' + S.escapeHtml(entry.attempt1 || '') + '" placeholder="试1" />' +
+                  '<input type="text" class="input-control input-mono" style="width:50px; padding:3px 4px; font-size:0.78rem;" data-field="attempt2" data-idx="' + idx + '" value="' + S.escapeHtml(entry.attempt2 || '') + '" placeholder="试2" />' +
+                  '<input type="text" class="input-control input-mono" style="width:50px; padding:3px 4px; font-size:0.78rem;" data-field="attempt3" data-idx="' + idx + '" value="' + S.escapeHtml(entry.attempt3 || '') + '" placeholder="试3" />' +
+                  '<input type="text" class="input-control input-mono" style="width:50px; padding:3px 4px; font-size:0.78rem;" data-field="attempt4" data-idx="' + idx + '" value="' + S.escapeHtml(entry.attempt4 || '') + '" placeholder="试4" />' +
+                  '<input type="text" class="input-control input-mono" style="width:50px; padding:3px 4px; font-size:0.78rem;" data-field="attempt5" data-idx="' + idx + '" value="' + S.escapeHtml(entry.attempt5 || '') + '" placeholder="试5" />' +
+                  '<input type="text" class="input-control input-mono" style="width:50px; padding:3px 4px; font-size:0.78rem;" data-field="attempt6" data-idx="' + idx + '" value="' + S.escapeHtml(entry.attempt6 || '') + '" placeholder="试6" />' +
+                '</div>'
+              );
+            }
+          } else {
+            resultInputsHtml = (
+              '<input type="text" class="input-control input-mono" style="width:82px; padding:5px 6px; font-size:0.82rem;" data-field="result" data-idx="' + idx + '" value="' + S.escapeHtml(entry.result || '') + '" placeholder="' + (ev.type === 'tug' ? '名次1-4' : '11.42') + '" />'
+            );
+          }
+
+          return (
+            '<tr data-row-idx="' + idx + '">' +
+              (activeStage === 'prelim' ? '<td><input type="number" min="1" class="input-control input-mono" style="width:42px; padding:4px;" data-field="heat" data-idx="' + idx + '" value="' + (entry.heat || 1) + '" /></td>' : '') +
+              '<td><input type="number" min="1" max="8" class="input-control input-mono" style="width:44px; padding:4px;" data-field="lane" data-idx="' + idx + '" value="' + (entry.lane || (idx + 1)) + '" /></td>' +
+              '<td>' +
+                '<div style="display:flex; align-items:center; gap:4px;">' +
+                  '<input type="text" maxlength="4" class="input-control input-mono" style="width:54px; padding:4px 5px; font-size:0.8rem;" data-field="bib" data-idx="' + idx + '" value="' + S.escapeHtml(entry.bib || '') + '" placeholder="1101" />' +
+                  S.renderBibHtml(entry.bib, grp) +
+                '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div style="display:flex; gap:4px;">' +
+                  '<input type="text" list="sinmin-student-datalist" class="input-control" style="width:84px; padding:4px 6px; font-size:0.8rem;" data-field="name" data-idx="' + idx + '" value="' + S.escapeHtml(entry.name || '') + '" placeholder="姓名" />' +
+                  '<input type="text" class="input-control" style="width:66px; padding:4px 6px; font-size:0.8rem;" data-field="className" data-idx="' + idx + '" value="' + S.escapeHtml(entry.className || '') + '" placeholder="班级" />' +
+                '</div>' +
+                (dnsWarn ? '<div class="badge-status-warn" style="margin-top:4px;">' + S.escapeHtml(dnsWarn) + '</div>' : '') +
+              '</td>' +
+              '<td>' +
+                '<select class="select-control" style="padding:4px 5px; font-size:0.8rem;" data-field="team" data-idx="' + idx + '">' +
+                  '<option value="red" ' + (tid === 'red' ? 'selected' : '') + '>红队</option>' +
+                  '<option value="yellow" ' + (tid === 'yellow' ? 'selected' : '') + '>黄队</option>' +
+                  '<option value="blue" ' + (tid === 'blue' ? 'selected' : '') + '>蓝队</option>' +
+                  '<option value="green" ' + (tid === 'green' ? 'selected' : '') + '>青队</option>' +
+                '</select>' +
+              '</td>' +
+              '<td>' + resultInputsHtml + '</td>' +
+              '<td>' +
+                '<select class="select-control" style="padding:4px 4px; font-size:0.78rem;" data-field="status" data-idx="' + idx + '">' +
+                  '<option value="OK" ' + ((entry.status || 'OK') === 'OK' ? 'selected' : '') + '>正常 OK</option>' +
+                  '<option value="DNS" ' + (entry.status === 'DNS' ? 'selected' : '') + '>缺席 DNS</option>' +
+                  '<option value="DNF" ' + (entry.status === 'DNF' ? 'selected' : '') + '>未完 DNF</option>' +
+                  '<option value="DQ" ' + (entry.status === 'DQ' ? 'selected' : '') + '>犯规 DQ</option>' +
+                  '<option value="NM" ' + (entry.status === 'NM' ? 'selected' : '') + '>无成绩 NM</option>' +
+                '</select>' +
+              '</td>' +
+              '<td style="white-space:nowrap;">' + (previewBadge || '<span style="color:var(--text-muted);">-</span>') + '</td>' +
+              '<td class="no-print"><button class="btn btn-sm" style="color:#fca5a5;" data-del-idx="' + idx + '" title="移除该行">✕</button></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        ws.innerHTML = (
+          '<div class="section-header" style="border-bottom:1px solid var(--border-subtle); padding-bottom:14px;">' +
+            '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">' +
+              '<span class="skew-tag" style="background:rgba(56,189,248,0.2); color:#7dd3fc; padding:5px 12px;"><span>' + S.escapeHtml(ev.group) + '</span></span>' +
+              '<h2 style="margin:0; font-size:1.35rem; font-weight:800;">' + S.escapeHtml(ev.name) + '</h2>' +
+              '<span style="font-size:0.78rem; color:var(--text-secondary);">' + (ev.isTeam ? '团体赛 (10-7-5-3-1)' : '个人赛 (7-5-3-2-1)') + ' · 实领奖牌 ' + (ev.physicalMedalCount || 1) + '面/队</span>' +
+            '</div>' +
+            '<div class="no-print" style="display:flex; gap:8px;">' +
+              '<button class="btn btn-sm" id="btn-print-sheet">🖨️ 打印检录/成绩单</button>' +
+              '<button class="btn btn-sm" id="btn-delete-event" style="color:#fca5a5; border-color:rgba(248,113,113,0.4);" title="删除此项目（例如测试项目）">🗑️ 删除本项目</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="no-print" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-bottom:16px; padding:12px; border-radius:12px; background:rgba(9,14,28,0.6);">' +
+            '<label style="font-size:0.76rem; color:var(--text-secondary);">大会纪录' +
+              '<input type="text" id="ev-meta-record" class="input-control input-mono" style="width:100%; margin-top:4px;" value="' + S.escapeHtml(ev.recordMark || '') + '" placeholder="如 11.35" />' +
+            '</label>' +
+            '<label style="font-size:0.76rem; color:var(--text-secondary);">原纪录保持者' +
+              '<input type="text" id="ev-meta-holder" class="input-control" style="width:100%; margin-top:4px;" value="' + S.escapeHtml(ev.recordHolder || '') + '" placeholder="姓名 (年份)" />' +
+            '</label>' +
+            '<label style="font-size:0.76rem; color:var(--text-secondary);">当前状态' +
+              '<select id="ev-meta-status" class="select-control" style="width:100%; margin-top:4px;">' +
+                '<option value="startlist" ' + (ev.status === 'startlist' ? 'selected' : '') + '>待赛 / 检录中</option>' +
+                '<option value="prelims_done" ' + (ev.status === 'prelims_done' ? 'selected' : '') + '>预赛已完成</option>' +
+                '<option value="finished" ' + (ev.status === 'finished' ? 'selected' : '') + '>决赛已完赛</option>' +
+              '</select>' +
+            '</label>' +
+          '</div>' +
+
+          '<div class="no-print" style="margin-bottom:14px; padding:10px 12px; border-radius:12px; background:rgba(15,23,42,0.72); border:1px dashed rgba(56,189,248,0.32);">' +
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">' +
+              '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                '<label class="btn btn-sm" style="cursor:pointer;">' +
+                  '📷 拍照 / 上传成绩单或现场图片' +
+                  '<input type="file" id="ev-photo-input" accept="image/*" capture="environment" hidden />' +
+                '</label>' +
+                '<span style="font-size:0.74rem; color:var(--text-secondary);">支持按 Ctrl+V 直接粘贴 WhatsApp/微信图片（可边看照片边录分数）</span>' +
+              '</div>' +
+              '<label style="display:flex; align-items:center; gap:6px; font-size:0.76rem; color:var(--text-secondary); cursor:pointer;">' +
+                '<input type="checkbox" id="ev-photo-public" ' + (ev.showPhotoPublic !== false ? 'checked' : '') + ' />' +
+                '<span>同步展示在电视大屏与查分页</span>' +
+              '</label>' +
+            '</div>' +
+            (ev.eventPhoto
+              ? '<div style="margin-top:10px; padding:8px; border-radius:10px; background:rgba(6,9,19,0.85); border:1px solid rgba(148,163,184,0.2);">' +
+                  '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">' +
+                    '<span style="font-size:0.75rem; color:#7dd3fc; font-weight:700;">📸 已附加图片参考（录分时对照使用）：</span>' +
+                    '<div style="display:flex; gap:6px;">' +
+                      '<button class="btn btn-sm" id="btn-zoom-ev-photo">🔍 放大看图</button>' +
+                      '<button class="btn btn-sm" style="color:#fca5a5;" id="btn-del-ev-photo">🗑️ 移除图片</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="max-height:260px; overflow:auto; text-align:center;">' +
+                    '<img src="' + ev.eventPhoto + '" alt="现场图片" style="max-width:100%; border-radius:6px; object-fit:contain;" />' +
+                  '</div>' +
+                '</div>'
+              : '') +
+          '</div>' +
+
+          '<div class="no-print" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">' +
+            '<div style="display:flex; gap:8px;">' +
+              '<button class="chip-btn ' + (activeStage === 'final' ? 'active' : '') + '" id="tab-stage-final">🏁 决赛录入与预演 (' + (ev.finalEntries ? ev.finalEntries.length : 0) + ')</button>' +
+              '<button class="chip-btn ' + (activeStage === 'prelim' ? 'active' : '') + '" id="tab-stage-prelim">⏱️ 预赛录入与道次编排 (' + (ev.prelimEntries ? ev.prelimEntries.length : 0) + ')</button>' +
+            '</div>' +
+            '<div style="display:flex; gap:8px;">' +
+              (activeStage === 'prelim' ? '<button class="btn btn-sm btn-emerald" id="btn-gen-finals">⚡ 依章程一键生成决赛名单与道次</button>' : '') +
+              '<button class="btn btn-sm btn-primary" id="btn-add-entry">+ 添加选手/队伍</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="data-table-wrap">' +
+            '<table class="data-table" id="admin-entry-table">' +
+              '<thead><tr>' +
+                (activeStage === 'prelim' ? '<th>分组</th>' : '') +
+                '<th>道次</th><th>4位编号 (自动识别)</th><th>姓名 / 班级</th><th>色队</th>' +
+                '<th>' + (isField ? ((ev.name && ev.name.indexOf('跳高') !== -1) ? '成绩 / 跃高记录' : '六次试跳/投 (m)') : (ev.type === 'tug' ? '名次' : '成绩')) + '</th>' +
+                '<th>状态</th><th>实时名次/得分预演</th><th class="no-print">操作</th>' +
+              '</tr></thead>' +
+              '<tbody>' + (tableBodyHtml || '<tr><td colspan="9" style="text-align:center; padding:24px; color:var(--text-secondary);">暂无选手，请点击右上角「+ 添加选手/队伍」或拖入 Excel 导入。</td></tr>') + '</tbody>' +
+            '</table>' +
+          '</div>'
+        );
+      }
+
+      function persistAndSyncLocal(broadcast) {
+        S.saveState(state, broadcast !== false);
+        renderEventsSidebar();
+        renderDirectorPanel();
+      }
+
+      // 事件代理：工作台输入实时自动识别编号与计算
+      document.getElementById('admin-workspace').addEventListener('input', function (e) {
+        var ev = getSelectedEvent();
+        if (!ev) return;
+
+        if (e.target.id === 'ev-meta-record') { ev.recordMark = e.target.value.trim(); persistAndSyncLocal(false); renderWorkspace(); return; }
+        if (e.target.id === 'ev-meta-holder') { ev.recordHolder = e.target.value.trim(); persistAndSyncLocal(false); return; }
+
+        var idx = e.target.getAttribute('data-idx');
+        var field = e.target.getAttribute('data-field');
+        if (idx === null || !field) return;
+
+        var list = activeStage === 'prelim' ? ev.prelimEntries : ev.finalEntries;
+        var entry = list[Number(idx)];
+        if (!entry) return;
+
+        var val = e.target.value;
+        if (field === 'lane' || field === 'heat') {
+          entry[field] = Number(val) || 1;
+        } else if (field === 'bib') {
+          entry.bib = val.trim();
+          var parsed = S.parseBib(entry.bib);
+          if (parsed.valid) {
+            entry.team = parsed.team;
+            entry.group = parsed.group;
+          }
+          persistAndSyncLocal(false);
+          renderWorkspace();
+          return;
+        } else {
+          entry[field] = val;
+          if (field === 'result' || field.indexOf('attempt') === 0) {
+            delete entry.tieBreakVal;
+          }
+          if (field === 'result' && ev.name && ev.name.indexOf('跳高') !== -1) {
+            entry.attempt1 = val.trim();
+          }
+          if (field === 'name') {
+            var matchedStudent = S.findLocalStudent(val);
+            if (matchedStudent && matchedStudent.className && !entry.className) {
+              entry.className = matchedStudent.className;
+            }
+          }
+        }
+
+        if (activeStage === 'final' && (field === 'result' || field.indexOf('attempt') === 0) && val.trim()) {
+          ev.status = 'finished';
+        }
+        persistAndSyncLocal(false);
+      });
+
+      // 当输入失焦或下拉更改时重绘实时名次/得分预演（避免打字时焦点丢失）
+      document.getElementById('admin-workspace').addEventListener('change', function (e) {
+        var ev = getSelectedEvent();
+        if (!ev) return;
+        if (e.target.id === 'ev-meta-status') {
+          ev.status = e.target.value;
+          persistAndSyncLocal(true);
+          renderWorkspace();
+          return;
+        }
+        if (e.target.id === 'ev-photo-public') {
+          ev.showPhotoPublic = e.target.checked;
+          persistAndSyncLocal(true);
+          S.showToast(ev.showPhotoPublic ? '已开启在电视大屏与查分页展示该项目照片' : '已设为仅控制台对照（不公开展示）');
+          return;
+        }
+        if (e.target.id === 'ev-photo-input' && e.target.files && e.target.files[0]) {
+          applyEventPhotoFile(e.target.files[0]);
+          e.target.value = '';
+          return;
+        }
+        if (e.target.getAttribute('data-field')) {
+          renderWorkspace();
+        }
+      });
+
+      function applyEventPhotoFile(file) {
+        var ev = getSelectedEvent();
+        if (!ev || !file) return;
+        S.compressImageFile(file, 1100, 0.78).then(function (dataUrl) {
+          ev.eventPhoto = dataUrl;
+          if (ev.showPhotoPublic === undefined) ev.showPhotoPublic = true;
+          persistAndSyncLocal(true);
+          renderWorkspace();
+          S.showToast('📸 已加载【' + ev.group + ' ' + ev.name + '】照片（可对照录入并同步推屏）');
+        }).catch(function (err) {
+          S.showToast('图片处理失败：' + err.message);
+        });
+      }
+
+      document.addEventListener('paste', function (e) {
+        var ev = getSelectedEvent();
+        if (!ev || !e.clipboardData || !e.clipboardData.items) return;
+        for (var i = 0; i < e.clipboardData.items.length; i++) {
+          var item = e.clipboardData.items[i];
+          if (item.type && item.type.indexOf('image/') === 0) {
+            var file = item.getAsFile();
+            if (file) {
+              e.preventDefault();
+              applyEventPhotoFile(file);
+              break;
+            }
+          }
+        }
+      });
+
+      var zoomModal = document.getElementById('photo-zoom-modal');
+      document.getElementById('btn-close-photo-zoom').addEventListener('click', function () {
+        zoomModal.classList.remove('open');
+      });
+      zoomModal.addEventListener('click', function (e) {
+        if (e.target === zoomModal) zoomModal.classList.remove('open');
+      });
+
+      document.getElementById('admin-workspace').addEventListener('click', function (e) {
+        var ev = getSelectedEvent();
+        if (!ev) return;
+
+        if (e.target.id === 'tab-stage-final') { activeStage = 'final'; renderWorkspace(); return; }
+        if (e.target.id === 'tab-stage-prelim') { activeStage = 'prelim'; renderWorkspace(); return; }
+        if (e.target.id === 'btn-print-sheet') { window.print(); return; }
+        if (e.target.id === 'btn-delete-event') {
+          if (!confirm('确定要删除项目【' + ev.group + ' ' + ev.name + '】吗？删除后将从列表移除并同步更新。')) return;
+          var delEventIdx = (state.events || []).findIndex(function (x) { return x.id === ev.id; });
+          if (delEventIdx !== -1) {
+            state.events.splice(delEventIdx, 1);
+            selectedEventId = (state.events[Math.min(delEventIdx, state.events.length - 1)] || {}).id || null;
+            if (tvCmd && tvCmd.eventId === ev.id) {
+              tvCmd.eventId = selectedEventId || '';
+              if (state.meta && state.meta.remoteTvCommand) state.meta.remoteTvCommand.eventId = tvCmd.eventId;
+            }
+            persistAndSyncLocal(true);
+            renderEventsSidebar();
+            renderWorkspace();
+            maybeAutoPushGitHub();
+            S.showToast('🗑️ 已删除项目【' + ev.group + ' ' + ev.name + '】');
+          }
+          return;
+        }
+        if (e.target.id === 'btn-del-ev-photo') {
+          delete ev.eventPhoto;
+          persistAndSyncLocal(true);
+          renderWorkspace();
+          S.showToast('已移除该项目照片');
+          return;
+        }
+        if (e.target.id === 'btn-zoom-ev-photo' && ev.eventPhoto) {
+          document.getElementById('photo-zoom-title').textContent = '📷 ' + ev.group + ' ' + ev.name + ' 成绩单/实拍放大对照';
+          document.getElementById('photo-zoom-img').src = ev.eventPhoto;
+          zoomModal.classList.add('open');
+          return;
+        }
+
+        if (e.target.id === 'btn-add-entry') {
+          var targetArr = activeStage === 'prelim' ? ev.prelimEntries : ev.finalEntries;
+          targetArr.push({
+            heat: 1,
+            lane: targetArr.length + 1,
+            bib: '',
+            name: '',
+            className: '',
+            team: 'red',
+            group: ev.group,
+            result: '',
+            attempt1: '',
+            attempt2: '',
+            attempt3: '',
+            status: 'OK'
+          });
+          persistAndSyncLocal(false);
+          renderWorkspace();
+          return;
+        }
+
+        if (e.target.id === 'btn-gen-finals') {
+          var qInfo = S.computePrelimQualifiers(ev);
+          if (qInfo.qualifiers.length === 0) {
+            S.showToast('请先在预赛录入有效成绩后再生成决赛名单');
+            return;
+          }
+          ev.finalEntries = qInfo.qualifiers;
+          ev.status = 'prelims_done';
+          activeStage = 'final';
+          persistAndSyncLocal(true);
+          renderWorkspace();
+          S.showToast('已按章程 (' + qInfo.laneRule + ') 生成 ' + qInfo.qualifiers.length + ' 人决赛道次！');
+          return;
+        }
+
+        var delBtn = e.target.closest('button[data-del-idx]');
+        if (delBtn) {
+          var delIdx = Number(delBtn.getAttribute('data-del-idx'));
+          var arr = activeStage === 'prelim' ? ev.prelimEntries : ev.finalEntries;
+          arr.splice(delIdx, 1);
+          persistAndSyncLocal(false);
+          renderWorkspace();
+        }
+      });
+
+      // 左侧项目切换
+      document.getElementById('admin-events-list').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-ev-id]');
+        if (!btn) return;
+        selectedEventId = btn.getAttribute('data-ev-id');
+        activeStage = 'final';
+        renderEventsSidebar();
+        renderWorkspace();
+        renderDirectorPanel();
+      });
+
+      var localSyncAvailable = false;
+      if (S.isLocalSyncHost()) {
+        fetch('./api/local-sync-status?_t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (d && d.ok) {
+              localSyncAvailable = true;
+              if (state.meta && state.meta.githubAutoPush === undefined) {
+                state.meta.githubAutoPush = true;
+              }
+            }
+          })
+          .catch(function () {});
+      }
+
+      function maybeAutoPushGitHub() {
+        var token = S.getSavedGithubToken();
+        var canLocal = localSyncAvailable && S.isLocalSyncHost();
+        var shouldAuto = state.meta && (state.meta.githubAutoPush === true || (state.meta.githubAutoPush !== false && canLocal));
+        if (shouldAuto && (token || canLocal)) {
+          S.pushStateToGitHub(state.meta.githubRepo, token, state)
+            .then(function () { S.showToast('☁️ 已同步推送至云端（第2电视与师生手机端将在约15秒内更新）'); })
+            .catch(function (err) { S.showToast('GitHub 云端同步失败：' + err.message); });
+        }
+      }
+
+      function syncRemoteTvCommand(cmdPatch) {
+        tvCmd = S.pushTvCommand(cmdPatch);
+        state.meta = state.meta || {};
+        state.meta.remoteTvCommand = Object.assign({}, tvCmd);
+        persistAndSyncLocal(true);
+        renderDirectorPanel();
+        maybeAutoPushGitHub();
+      }
+
+      var DEFAULT_CYCLE_NUMS = [0, 1, 3, 4, 7];
+      function getNormalizedCycleNumbers(arr) {
+        if (!Array.isArray(arr) || arr.length === 0) return DEFAULT_CYCLE_NUMS.slice();
+        var valid = [];
+        arr.forEach(function (x) {
+          var n = Number(x);
+          if (n >= 0 && n <= 9 && valid.indexOf(n) === -1) valid.push(n);
+        });
+        valid.sort(function (a, b) { return a - b; });
+        return valid.length > 0 ? valid : DEFAULT_CYCLE_NUMS.slice();
+      }
+
+      function getDirectorHoldSeconds() {
+        var el = document.getElementById('input-push-hold-sec');
+        var v = el ? parseInt(el.value, 10) : 15;
+        if (isNaN(v) || v < 5) v = 5;
+        if (v > 300) v = 300;
+        if (el) el.value = v;
+        return v;
+      }
+
+      document.getElementById('btn-remote-autocycle').addEventListener('click', function () {
+        var nextOn = !(tvCmd.autoCycle !== false);
+        var nums = getNormalizedCycleNumbers(tvCmd.cycleNumbers);
+        syncRemoteTvCommand({ autoCycle: nextOn, cycleNumbers: nums, pushHoldSeconds: getDirectorHoldSeconds() });
+        S.showToast(nextOn ? ('🔄 已开启大屏自动轮播 (' + nums.join('➔') + ')') : '⏸ 已关闭大屏自动轮播（大屏将锁定当前画面）');
+      });
+
+      document.getElementById('admin-cycle-nums').addEventListener('click', function (e) {
+        if (e.target.id === 'btn-reset-cycle-nums') {
+          syncRemoteTvCommand({ autoCycle: true, cycleNumbers: DEFAULT_CYCLE_NUMS.slice(), pushHoldSeconds: getDirectorHoldSeconds() });
+          S.showToast('🔄 已恢复默认自动轮播序号：1➔3➔4➔7');
+          return;
+        }
+        var pill = e.target.closest('button[data-cycle-num]');
+        if (!pill) return;
+        var num = Number(pill.getAttribute('data-cycle-num'));
+        var cur = getNormalizedCycleNumbers(tvCmd.cycleNumbers);
+        var pos = cur.indexOf(num);
+        if (pos !== -1) {
+          if (cur.length <= 1) {
+            S.showToast('⚠️ 至少需保留 1 个自动轮播序号');
+            return;
+          }
+          cur.splice(pos, 1);
+        } else {
+          cur.push(num);
+          cur.sort(function (a, b) { return a - b; });
+        }
+        syncRemoteTvCommand({ autoCycle: true, cycleNumbers: cur, pushHoldSeconds: getDirectorHoldSeconds() });
+        S.showToast('🔄 大屏自动轮播已设为：' + cur.join('➔'));
+      });
+
+      document.getElementById('admin-finals-scope').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-fscope]');
+        if (!btn) return;
+        var sc = btn.getAttribute('data-fscope');
+        syncRemoteTvCommand({ finalsScope: sc, pushHoldSeconds: getDirectorHoldSeconds() });
+        S.showToast('📺 大屏完赛展示范围已切换为：' + btn.textContent);
+      });
+
+      document.getElementById('input-push-hold-sec').addEventListener('change', function () {
+        var sec = getDirectorHoldSeconds();
+        syncRemoteTvCommand({ pushHoldSeconds: sec });
+        S.showToast('⏱️ 已设置大屏推送停留时间为 ' + sec + ' 秒');
+      });
+
+      // 控制台左右面板自由拖拽调宽 + 一键宽/窄切换
+      (function initAdminResizers() {
+        var layout = document.querySelector('.admin-layout');
+        var leftResizer = document.getElementById('resizer-left');
+        var rightResizer = document.getElementById('resizer-right');
+        var widthToggleBtn = document.getElementById('btn-toggle-director-width');
+        if (!layout) return;
+
+        function applyWidths(lw, rw) {
+          if (lw) {
+            layout.style.setProperty('--admin-left-w', lw + 'px');
+            try { localStorage.setItem('sinmin_admin_left_w', String(lw)); } catch (e) {}
+          }
+          if (rw) {
+            layout.style.setProperty('--admin-right-w', rw + 'px');
+            try { localStorage.setItem('sinmin_admin_right_w', String(rw)); } catch (e) {}
+            if (widthToggleBtn) widthToggleBtn.textContent = rw >= 350 ? '⇔ 还原' : '⇔ 加宽';
+          }
+        }
+
+        try {
+          var savedL = parseInt(localStorage.getItem('sinmin_admin_left_w'), 10);
+          var savedR = parseInt(localStorage.getItem('sinmin_admin_right_w'), 10);
+          if (savedL >= 180 && savedL <= 380) applyWidths(savedL, null);
+          if (savedR >= 240 && savedR <= 520) applyWidths(null, savedR);
+        } catch (e) {}
+
+        function bindDrag(resizerEl, side) {
+          if (!resizerEl) return;
+          resizerEl.addEventListener('mousedown', function (e) {
+            e.preventDefault();
+            var startX = e.clientX;
+            var rect = layout.getBoundingClientRect();
+            var curL = parseInt(getComputedStyle(layout).getPropertyValue('--admin-left-w'), 10) || 230;
+            var curR = parseInt(getComputedStyle(layout).getPropertyValue('--admin-right-w'), 10) || 295;
+            resizerEl.classList.add('is-dragging');
+            document.body.classList.add('admin-resizing');
+
+            function onMove(ev) {
+              var dx = ev.clientX - startX;
+              if (side === 'left') {
+                var nextL = Math.max(180, Math.min(380, curL + dx));
+                applyWidths(nextL, null);
+              } else {
+                var maxR = Math.min(520, Math.max(320, Math.round(rect.width * 0.42)));
+                var nextR = Math.max(240, Math.min(maxR, curR - dx));
+                applyWidths(null, nextR);
+              }
+            }
+            function onUp() {
+              resizerEl.classList.remove('is-dragging');
+              document.body.classList.remove('admin-resizing');
+              document.removeEventListener('mousemove', onMove);
+              document.removeEventListener('mouseup', onUp);
+            }
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+          });
+          resizerEl.addEventListener('dblclick', function () {
+            if (side === 'left') applyWidths(230, null);
+            else applyWidths(null, 295);
+          });
+        }
+
+        bindDrag(leftResizer, 'left');
+        bindDrag(rightResizer, 'right');
+
+        if (widthToggleBtn) {
+          widthToggleBtn.addEventListener('click', function () {
+            var curR = parseInt(getComputedStyle(layout).getPropertyValue('--admin-right-w'), 10) || 295;
+            applyWidths(null, curR >= 350 ? 295 : 385);
+          });
+        }
+      })();
+
+      // 导播遥控：推送成绩到大屏
+      document.getElementById('btn-push-results-tv').addEventListener('click', function () {
+        var ev = getSelectedEvent();
+        if (!ev) return;
+        if (activeStage === 'final' && ev.finalEntries.some(function (x) { return x.result || x.attempt1; })) {
+          ev.status = 'finished';
+        }
+
+        var targetMode = activeStage === 'prelim' ? 'qualifiers' : 'live_results';
+        syncRemoteTvCommand({ mode: targetMode, eventId: ev.id, pushHoldSeconds: getDirectorHoldSeconds() });
+
+        // 若配置了 Google Apps Script Webhook，则同步写入云端表格
+        if (state.meta && state.meta.googleAppsScriptUrl) {
+          S.pushToGoogleAppsScript(state.meta.googleAppsScriptUrl, state).catch(function () {});
+        }
+
+        // 自动语音播报
+        if (document.getElementById('chk-auto-tts').checked && targetMode === 'live_results') {
+          var ranked = S.calculateEntries(ev.finalEntries || [], ev, true).filter(function (x) { return x.rank && x.rank <= 3; });
+          if (ranked.length > 0) {
+            var speech = ev.group + ev.name + '决赛成绩揭晓。' + ranked.map(function (r) {
+              return '第' + r.rank + '名，' + S.TEAMS[S.normalizeTeamId(r.team)].name + r.name + '，成绩' + S.formatMarkDisplay(r, ev) + (r.isRecord ? '，打破大会纪录！' : '。');
+            }).join('');
+            S.speakAnnouncement(speech);
+          }
+        }
+        S.showToast('🚀 已将【' + ev.group + ' ' + ev.name + '】推送至电视大屏幕！');
+      });
+
+      function getDayMeetEvents() {
+        return (state.events || []).filter(function (ev) { return S.getEventDayBucket(ev) === '02/12'; });
+      }
+
+      function pushDayScheduleEventToTv(evId, lockScreen) {
+        var dayEvs = getDayMeetEvents();
+        var target = dayEvs.find(function (e) { return e.id === evId; }) || dayEvs[0];
+        if (!target) return;
+        selectedEventId = target.id;
+        activeStage = 'final';
+        renderEventsSidebar();
+        renderWorkspace();
+        var patch = {
+          mode: 'day_schedule',
+          eventId: target.id,
+          scheduleAutoFlip: false,
+          pushHoldSeconds: getDirectorHoldSeconds()
+        };
+        if (lockScreen) {
+          patch.autoCycle = false;
+        }
+        syncRemoteTvCommand(patch);
+        S.showToast('📺 已推送【' + target.group + ' ' + target.name + '】跑道至大屏（已锁定跟随当前比赛）');
+      }
+
+      // 八大电视模式切换
+      document.getElementById('director-mode-buttons').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-tv-mode]');
+        if (!btn) return;
+        var mode = btn.getAttribute('data-tv-mode');
+        var ev = getSelectedEvent();
+        if (mode === 'day_schedule') {
+          var schedSelEl = document.getElementById('sched-follow-select');
+          var chosenId = (ev && S.getEventDayBucket(ev) === '02/12' ? ev.id : '') || (schedSelEl && schedSelEl.value) || '';
+          pushDayScheduleEventToTv(chosenId, true);
+          return;
+        }
+        syncRemoteTvCommand({ mode: mode, eventId: ev ? ev.id : '', pushHoldSeconds: getDirectorHoldSeconds() });
+        S.showToast('📺 电视大屏已切换至：' + S.TV_MODES[mode].label);
+      });
+
+      document.getElementById('sched-follow-select').addEventListener('change', function () {
+        pushDayScheduleEventToTv(this.value, true);
+      });
+
+      document.getElementById('btn-sched-push').addEventListener('click', function () {
+        var schedSelEl = document.getElementById('sched-follow-select');
+        pushDayScheduleEventToTv(schedSelEl ? schedSelEl.value : '', true);
+      });
+
+      function stepDayScheduleFollow(delta) {
+        var dayEvs = getDayMeetEvents();
+        if (dayEvs.length === 0) return;
+        var schedSelEl = document.getElementById('sched-follow-select');
+        var curId = (schedSelEl && schedSelEl.value) || tvCmd.eventId || '';
+        var idx = dayEvs.findIndex(function (e) { return e.id === curId; });
+        if (idx < 0) idx = 0;
+        var nextEv = dayEvs[(idx + delta + dayEvs.length) % dayEvs.length];
+        pushDayScheduleEventToTv(nextEv.id, true);
+      }
+      document.getElementById('btn-sched-prev').addEventListener('click', function () { stepDayScheduleFollow(-1); });
+      document.getElementById('btn-sched-next').addEventListener('click', function () { stepDayScheduleFollow(1); });
+
+      document.getElementById('btn-sched-autoflip').addEventListener('click', function () {
+        var nextFlip = !(tvCmd.mode === 'day_schedule' && tvCmd.scheduleAutoFlip === true);
+        var schedSelEl = document.getElementById('sched-follow-select');
+        var dayEvs = getDayMeetEvents();
+        var curId = (schedSelEl && schedSelEl.value) || (dayEvs[0] && dayEvs[0].id) || '';
+        syncRemoteTvCommand({
+          mode: 'day_schedule',
+          eventId: curId,
+          scheduleAutoFlip: nextFlip,
+          autoCycle: false,
+          pushHoldSeconds: getDirectorHoldSeconds()
+        });
+        S.showToast(nextFlip ? '🔁 已开启大屏每 6 秒自动逐场轮播 02/12 各组跑道' : '⏸ 已关闭逐场自动轮播（保持手动跟随当前场次）');
+      });
+
+      // 现场颁奖领奖台独立跟进控制（喜庆红金背景 · 2-1-3 / 3-1-2 对齐实体木箱）
+      function pushPodiumCeremonyEventToTv(evId, withFanfare) {
+        var list = getPodiumEligibleEvents();
+        var target = list.find(function (e) { return e.id === evId; }) || list[0];
+        if (!target) {
+          S.showToast('当前筛选范围内暂无已完赛可颁奖项目');
+          return;
+        }
+        selectedEventId = target.id;
+        activeStage = 'final';
+        renderEventsSidebar();
+        renderWorkspace();
+        var curOrder = (tvCmd.podiumOrder === '312') ? '312' : '213';
+        var patch = {
+          mode: 'podium',
+          eventId: target.id,
+          podiumOrder: curOrder,
+          autoCycle: false,
+          pushHoldSeconds: getDirectorHoldSeconds()
+        };
+        if (withFanfare !== false) {
+          patch.playFanfareAt = Date.now();
+          patch.fanfareType = 'top3';
+        }
+        syncRemoteTvCommand(patch);
+        S.showToast('🥇 已锁屏推送【' + target.group + ' ' + target.name + '】红金颁奖台（站台 ' + (curOrder === '312' ? '3-1-2' : '2-1-3') + '）！');
+      }
+
+      document.getElementById('podium-scope-bar').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-pscope]');
+        if (!btn) return;
+        podiumScope = btn.getAttribute('data-pscope') || 'all';
+        renderDirectorPanel();
+      });
+      document.getElementById('podium-follow-select').addEventListener('change', function () {
+        if (this.value) pushPodiumCeremonyEventToTv(this.value, true);
+      });
+      document.getElementById('btn-podium-push').addEventListener('click', function () {
+        var sel = document.getElementById('podium-follow-select');
+        pushPodiumCeremonyEventToTv(sel ? sel.value : '', true);
+      });
+      function stepPodiumCeremony(delta) {
+        var list = getPodiumEligibleEvents();
+        if (list.length === 0) return;
+        var sel = document.getElementById('podium-follow-select');
+        var curId = (sel && sel.value) || tvCmd.eventId || '';
+        var idx = list.findIndex(function (e) { return e.id === curId; });
+        if (idx < 0) idx = 0;
+        var nextEv = list[(idx + delta + list.length) % list.length];
+        pushPodiumCeremonyEventToTv(nextEv.id, true);
+      }
+      document.getElementById('btn-podium-prev').addEventListener('click', function () { stepPodiumCeremony(-1); });
+      document.getElementById('btn-podium-next').addEventListener('click', function () { stepPodiumCeremony(1); });
+      document.getElementById('btn-podium-order').addEventListener('click', function () {
+        var nextOrder = (tvCmd.podiumOrder === '312') ? '213' : '312';
+        var sel = document.getElementById('podium-follow-select');
+        var targetId = (sel && sel.value) || tvCmd.eventId || selectedEventId || '';
+        syncRemoteTvCommand({
+          mode: 'podium',
+          eventId: targetId,
+          podiumOrder: nextOrder,
+          autoCycle: false,
+          pushHoldSeconds: getDirectorHoldSeconds()
+        });
+        S.showToast('⇄ 大屏颁奖台站位已切换为：' + (nextOrder === '312' ? '3（左）— 1（中）— 2（右）' : '2（左）— 1（中）— 3（右）'));
+      });
+      document.getElementById('btn-podium-mark-done').addEventListener('click', function () {
+        var sel = document.getElementById('podium-follow-select');
+        var curId = sel ? sel.value : '';
+        if (!curId) return;
+        if (awardedMap[curId]) delete awardedMap[curId];
+        else awardedMap[curId] = true;
+        saveAwardedMap();
+        renderDirectorPanel();
+        S.showToast(awardedMap[curId] ? '✅ 已标记该项目为「已颁奖」' : '已取消该项目的「已颁奖」标记');
+      });
+
+      document.getElementById('btn-celebrate-top3').addEventListener('click', function () {
+        var ev = getSelectedEvent();
+        syncRemoteTvCommand({
+          mode: 'podium',
+          eventId: ev ? ev.id : '',
+          playFanfareAt: Date.now(),
+          fanfareType: 'top3',
+          pushHoldSeconds: getDirectorHoldSeconds()
+        });
+        S.showToast('🥇 已向本地与云端大屏推送头3名领奖台与庆祝礼花！');
+      });
+
+      document.getElementById('btn-celebrate-record').addEventListener('click', function () {
+        var ev = getSelectedEvent();
+        if (!ev) return;
+        var computed = S.calculateEntries(ev.finalEntries || [], ev, true);
+        var hasRec = computed.some(function (x) { return x.isRecord; });
+        if (!hasRec && !confirm('当前项目【' + ev.group + ' ' + ev.name + '】尚未检测到破大会纪录，确定仍要弹出「破大会纪录」金色横幅吗？')) {
+          return;
+        }
+        syncRemoteTvCommand({
+          mode: 'live_results',
+          eventId: ev.id,
+          playFanfareAt: Date.now(),
+          fanfareType: 'record',
+          pushHoldSeconds: getDirectorHoldSeconds()
+        });
+        S.showToast('⚡ 已向本地与云端大屏发送破大会纪录金色横幅！');
+      });
+
+      // 紧急检录通知
+      document.getElementById('btn-push-notice').addEventListener('click', function () {
+        var text = document.getElementById('input-urgent-notice').value.trim();
+        syncRemoteTvCommand({ urgentNotice: text });
+        S.showToast(text ? '📢 紧急通知已推送至电视大屏顶部' : '请输入通知内容');
+      });
+      document.getElementById('btn-clear-notice').addEventListener('click', function () {
+        document.getElementById('input-urgent-notice').value = '';
+        syncRemoteTvCommand({ urgentNotice: '' });
+        S.showToast('已撤下电视紧急通知横幅');
+      });
+
+      // Excel 拖放导入
+      var dropzone = document.getElementById('excel-dropzone');
+      var fileInput = document.getElementById('admin-excel-input');
+      dropzone.addEventListener('click', function () { fileInput.click(); });
+      dropzone.addEventListener('dragover', function (e) { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', function () { dropzone.classList.remove('dragover'); });
+      dropzone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleExcelUpload(e.dataTransfer.files[0]);
+        }
+      });
+      fileInput.addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) handleExcelUpload(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      function handleExcelUpload(file) {
+        S.importExcelFile(file, state).then(function (res) {
+          state = res.state;
+          persistAndSyncLocal(true);
+          renderWorkspace();
+          S.showToast('Excel 批量导入成功：共处理 ' + res.importedCount + ' 条记录！');
+        }).catch(function (err) {
+          S.showToast('Excel 导入失败：' + err.message);
+        });
+      }
+
+      document.getElementById('btn-dl-template').addEventListener('click', function () {
+        S.downloadTemplateExcel();
+        S.showToast('已下载《新民独立中学2026运动会_报名与成绩导入模板.xlsx》');
+      });
+
+      document.getElementById('btn-admin-export').addEventListener('click', function () {
+        S.exportArchiveExcel(state);
+        S.showToast('已导出完整运动会成绩归档 Excel');
+      });
+
+      document.getElementById('btn-reset-demo').addEventListener('click', function () {
+        if (!confirm('确认将本地数据重置为新民独立中学 2026 默认演示赛程吗？')) return;
+        state = S.createDefaultState();
+        selectedEventId = state.events[0].id;
+        persistAndSyncLocal(true);
+        renderWorkspace();
+        S.showToast('已恢复默认演示数据');
+      });
+
+      // 新建项目模态框
+      var newEvModal = document.getElementById('new-event-modal');
+      document.getElementById('btn-open-new-event').addEventListener('click', function () { newEvModal.classList.add('open'); });
+      document.getElementById('btn-close-new-ev').addEventListener('click', function () { newEvModal.classList.remove('open'); });
+      document.getElementById('btn-create-event').addEventListener('click', function () {
+        var name = document.getElementById('new-ev-name').value.trim();
+        if (!name) { S.showToast('请输入项目名称'); return; }
+        var group = document.getElementById('new-ev-group').value;
+        var type = document.getElementById('new-ev-type').value;
+        var medalRule = document.getElementById('new-ev-medal-rule').value;
+        var isTeam = type === 'relay' || type === 'tug' || medalRule !== 'individual';
+        var newEv = {
+          id: 'ev_' + Date.now(),
+          order: state.events.length + 1,
+          name: name,
+          group: group,
+          type: type,
+          isTeam: isTeam,
+          is60m: document.getElementById('new-ev-60m').checked || name.indexOf('60') !== -1,
+          windCheck: false,
+          wind: '',
+          physicalMedalCount: medalRule === 'tug_or_grand' ? 8 : (medalRule === 'relay' ? 5 : 1),
+          teamMedalRule: medalRule,
+          recordMark: document.getElementById('new-ev-record').value.trim(),
+          recordHolder: '',
+          scheduleTime: document.getElementById('new-ev-time').value.trim(),
+          status: 'startlist',
+          prelimEntries: [],
+          finalEntries: []
+        };
+        state.events.push(newEv);
+        selectedEventId = newEv.id;
+        newEvModal.classList.remove('open');
+        persistAndSyncLocal(true);
+        renderWorkspace();
+        S.showToast('已创建新项目：' + group + ' ' + name);
+      });
+
+      // 云端配置模态框
+      var cloudModal = document.getElementById('cloud-modal');
+      document.getElementById('btn-cloud-config').addEventListener('click', function () {
+        document.getElementById('cloud-gh-repo').value = (state.meta && state.meta.githubRepo) || S.DEFAULT_GITHUB_REPO;
+        document.getElementById('cloud-gh-token').value = S.getSavedGithubToken();
+        var autoVal = state.meta && state.meta.githubAutoPush;
+        document.getElementById('cloud-gh-autopush').checked = autoVal === undefined ? localSyncAvailable : !!autoVal;
+        document.getElementById('local-git-banner').style.display = localSyncAvailable ? 'block' : 'none';
+        document.getElementById('cloud-webhook-url').value = (state.meta && state.meta.googleAppsScriptUrl) || '';
+        document.getElementById('cloud-csv-url').value = (state.meta && state.meta.googleSheetCsvUrl) || '';
+        cloudModal.classList.add('open');
+      });
+      document.getElementById('btn-close-cloud').addEventListener('click', function () { cloudModal.classList.remove('open'); });
+      document.getElementById('btn-save-cloud').addEventListener('click', function () {
+        state.meta.githubRepo = document.getElementById('cloud-gh-repo').value.trim() || S.DEFAULT_GITHUB_REPO;
+        state.meta.githubAutoPush = document.getElementById('cloud-gh-autopush').checked;
+        S.saveGithubToken(document.getElementById('cloud-gh-token').value);
+        state.meta.googleAppsScriptUrl = document.getElementById('cloud-webhook-url').value.trim();
+        state.meta.googleSheetCsvUrl = document.getElementById('cloud-csv-url').value.trim();
+        persistAndSyncLocal(true);
+        cloudModal.classList.remove('open');
+        S.showToast('云端同步配置已保存');
+      });
+      document.getElementById('btn-push-gh-now').addEventListener('click', function () {
+        var repo = document.getElementById('cloud-gh-repo').value.trim() || S.DEFAULT_GITHUB_REPO;
+        var token = document.getElementById('cloud-gh-token').value.trim();
+        S.saveGithubToken(token);
+        state.meta = state.meta || {};
+        state.meta.githubRepo = repo;
+        state.meta.githubAutoPush = document.getElementById('cloud-gh-autopush').checked;
+        state.meta.remoteTvCommand = Object.assign({}, tvCmd);
+        persistAndSyncLocal(false);
+        S.pushStateToGitHub(repo, token, state).then(function () {
+          S.showToast('☁️ 已成功推送最新成绩到 GitHub 手机端与第2电视！');
+        }).catch(function (err) {
+          S.showToast('推送失败：' + err.message);
+        });
+      });
+      document.getElementById('btn-dl-state-json').addEventListener('click', function () {
+        S.downloadStateJson(state);
+        S.showToast('已导出 live-state.json（可覆盖仓库 data/ 目录）');
+      });
+      document.getElementById('btn-pull-cloud-now').addEventListener('click', function () {
+        var csv = document.getElementById('cloud-csv-url').value.trim();
+        S.fetchFromGoogleSheetsCsv(csv, state).then(function (res) {
+          state = res.state;
+          persistAndSyncLocal(true);
+          renderWorkspace();
+          S.showToast('已从 Google Sheets 拉取 ' + res.importedCount + ' 条记录');
+        }).catch(function (err) {
+          S.showToast('拉取失败：' + err.message);
+        });
+      });
+
+      // 扫码海报弹窗逻辑
+      var qrModal = document.getElementById('qr-poster-modal');
+      var qrUrlInput = document.getElementById('qr-target-url');
+      var qrContainer = document.getElementById('qr-code-container');
+      var qrCaption = document.getElementById('qr-url-caption');
+
+      function renderQrPosterCode() {
+        var url = qrUrlInput.value.trim() || 'https://felixyu9722.github.io/sinmin-sports-2026/live.html';
+        qrCaption.textContent = url;
+        qrContainer.innerHTML = '';
+        if (typeof window.QRCode === 'function') {
+          new window.QRCode(qrContainer, {
+            text: url,
+            width: 220,
+            height: 220,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+        } else {
+          var img = document.createElement('img');
+          img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(url);
+          img.alt = '查分二维码';
+          img.style.width = '220px';
+          img.style.height = '220px';
+          qrContainer.appendChild(img);
+        }
+      }
+
+      document.getElementById('btn-open-qr-poster').addEventListener('click', function () {
+        qrModal.classList.add('open');
+        renderQrPosterCode();
+      });
+      document.getElementById('btn-close-qr-poster').addEventListener('click', function () {
+        qrModal.classList.remove('open');
+      });
+      document.getElementById('btn-regen-qr').addEventListener('click', renderQrPosterCode);
+      document.getElementById('btn-print-qr-poster').addEventListener('click', function () {
+        document.body.classList.add('printing-qr-poster');
+        window.print();
+        setTimeout(function () { document.body.classList.remove('printing-qr-poster'); }, 600);
+      });
+      window.addEventListener('afterprint', function () {
+        document.body.classList.remove('printing-qr-poster');
+      });
+
+      renderEventsSidebar();
+      renderWorkspace();
+      renderDirectorPanel();
+
+      // 每 5 秒自动检测同源 data/live-state.json 是否有更新（避免外部/AI 录分后控制台未同步）
+      function checkLiveStateFileSync() {
+        var activeEl = document.activeElement;
+        if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) return;
+        S.fetchFromRemoteStateJson('', state, false, false).then(function (res) {
+          if (res && res.updated && res.state) {
+            state = res.state;
+            S.saveState(state, true, true);
+            renderEventsSidebar();
+            renderWorkspace();
+            renderDirectorPanel();
+            S.showToast('🔄 已自动同步最新成绩数据');
+          }
+        }).catch(function () {});
+      }
+      checkLiveStateFileSync();
+      setInterval(checkLiveStateFileSync, 5000);
+    })();
+  </script>
+</body>
+</html>

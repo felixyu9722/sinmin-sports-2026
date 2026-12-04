@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>亚罗士打新民独立中学 2026 年度运动会 · 官方完整赛果与技术公报（体育主任存档版）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm 12mm 14mm 12mm;
+    }
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --soft: #f8fafc;
+      --crimson: #881337;
+      --navy: #1e3a8a;
+      --red: #dc2626;
+      --yellow: #ca8a04;
+      --blue: #2563eb;
+      --green: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: #e2e8f0;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.25);
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tbtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .tbtn:hover { background: #334155; }
+    .tbtn.primary { background: #b91c1c; border-color: #ef4444; }
+    .tbtn.primary:hover { background: #991b1b; }
+    .tbtn.emerald { background: #047857; border-color: #10b981; }
+    .tbtn.emerald:hover { background: #065f46; }
+    .tbtn.gold { background: #b45309; border-color: #f59e0b; }
+
+    .paper {
+      max-width: 1040px;
+      margin: 20px auto 40px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.14);
+      padding: 28px 34px 36px;
+    }
+    .doc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 3px solid var(--crimson);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .doc-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .doc-brand img {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+    }
+    .doc-title {
+      margin: 0 0 3px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--crimson);
+      letter-spacing: 0.02em;
+    }
+    .doc-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .doc-meta {
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--soft);
+      text-align: center;
+    }
+    .kpi-card.champ {
+      border-color: #eab308;
+      background: #fefce8;
+    }
+    .kpi-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .kpi-card.champ .kpi-val { color: #a16207; }
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    h2.sec-title {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 22px 0 10px;
+      padding: 5px 12px;
+      border-left: 5px solid var(--crimson);
+      background: #f8fafc;
+      border-radius: 0 6px 6px 0;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 800;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+    .num { text-align: center; font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+    .team-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .t-red { background: #fee2e2; color: #b91c1c; }
+    .t-yellow { background: #fef9c3; color: #a16207; }
+    .t-blue { background: #dbeafe; color: #1d4ed8; }
+    .t-green { background: #dcfce7; color: #15803d; }
+
+    .status-dq { background: #fee2e2; color: #b91c1c; padding: 1px 6px; border-radius: 4px; font-weight: 800; font-size: 0.72rem; }
+    .status-dns { background: #f1f5f9; color: #64748b; padding: 1px 6px; border-radius: 4px; font-weight: 700; font-size: 0.72rem; }
+    .status-nr { background: #fef08a; color: #854d0e; padding: 1px 6px; border-radius: 4px; font-weight: 800; font-size: 0.72rem; }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .fpill {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fpill.active {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #ffffff;
+    }
+    .search-box {
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      min-width: 210px;
+    }
+    .event-block {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .event-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 12px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--line);
+    }
+    .event-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+    .grp-pill {
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .grp-senior { background: #dbeafe; color: #1e40af; }
+    .grp-junior { background: #dcfce7; color: #166534; }
+    .grp-open { background: #f3e8ff; color: #6b21a8; }
+    .event-meta-right {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .event-block table { margin: 0; }
+    .event-block td, .event-block th { border-left: none; border-right: none; }
+    .event-block tr:last-child td { border-bottom: none; }
+    .field-trials {
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .sign-panel {
+      margin-top: 22px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 14px 18px;
+      background: #f8fafc;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .sign-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+    .sign-line {
+      border-bottom: 1px solid #64748b;
+      height: 28px;
+      margin-bottom: 4px;
+    }
+    .footer-note {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: #64748b;
+    }
+
+    @media (max-width: 720px) {
+      .paper { margin: 10px; padding: 16px 14px 24px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .doc-meta { text-align: left; }
+      .sign-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #ffffff; font-size: 10.5px; }
+      .no-print { display: none !important; }
+      .paper {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .event-block { margin-bottom: 8px; }
+      th, td { padding: 4px 6px; font-size: 9.8px; }
+      .page-break-print { page-break-before: always; break-before: page; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="toolbar no-print">
+    <div class="toolbar-left">
+      <span>📋 亚罗士打新民独立中学 2026 运动会 · 体育主任官方完整赛果公报</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="tbtn primary" id="btn-print-pdf">🖨️ 打印 / 另存 A4 PDF</button>
+      <button type="button" class="tbtn emerald" id="btn-export-xlsx">📥 导出完整 Excel (.xlsx)</button>
+      <a href="./house-report.html" class="tbtn">🎯 色队教师报告</a>
+      <a href="./summary.html" class="tbtn gold">🏆 查看师生荣耀战报</a>
+      <a href="./index.html" class="tbtn">⬅ 返回成绩首页</a>
+    </div>
+  </header>
+
+  <main class="paper" id="report-root">
+    <section class="doc-header">
+      <div class="doc-brand">
+        <img src="./Sin Min Logo.png" alt="新民独立中学校徽" />
+        <div>
+          <h1 class="doc-title">亚罗士打新民独立中学 2026 年度运动会 · 官方完整赛果与技术公报</h1>
+          <div class="doc-sub">SIN MIN MIDDLE SCHOOL ANNUAL SPORTS MEET 2026 · OFFICIAL RESULTS & TECHNICAL REPORT</div>
+        </div>
+      </div>
+      <div class="doc-meta">
+        <div><strong>竞赛日期：</strong>2026年11月15–18日（前期）及 12月2日（正日）</div>
+        <div><strong>完赛统计：</strong><span id="meta-completed-count">40 / 40 项（100% 完赛）</span></div>
+        <div><strong>适用对象：</strong>体育主任 / 竞赛组 / 校方正式存档</div>
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <h2 class="sec-title">一、四色队伍最终总积分与奖牌汇总表</h2>
+    <div class="table-wrap">
+      <table id="standings-table"></table>
+    </div>
+
+    <h2 class="sec-title">二、四组最佳运动员（MVP）最终审定名单</h2>
+    <div class="table-wrap">
+      <table id="mvp-table"></table>
+    </div>
+
+    <h2 class="sec-title page-break-print">三、全部 40 个竞赛项目完整成绩与全员排名表（含 6 次试掷 / DQ / DNS 实录）</h2>
+    <div class="filter-bar no-print">
+      <div class="filter-pills" id="event-filter-pills">
+        <button type="button" class="fpill active" data-filter="all">全部 40 项</button>
+        <button type="button" class="fpill" data-filter="02/12">🔥 02/12 正日 (23项)</button>
+        <button type="button" class="fpill" data-filter="early">前期 15–18/11 (17项)</button>
+        <button type="button" class="fpill" data-filter="senior">高中甲组</button>
+        <button type="button" class="fpill" data-filter="junior">初中乙组</button>
+        <button type="button" class="fpill" data-filter="team">团体接力与拔河</button>
+      </div>
+      <input type="search" id="event-search-input" class="search-box" placeholder="🔍 搜索项目、选手姓名或 4 位编号..." />
+    </div>
+    <div id="all-events-container"></div>
+
+    <h2 class="sec-title page-break-print">四、实发实体奖牌逐项核算明细表（按章程个人 1 面 / 4×接力 4 面 / 拔河与 8×200m 8 面）</h2>
+    <div class="table-wrap">
+      <table id="medals-audit-table"></table>
+    </div>
+
+    <section class="sign-panel">
+      <div style="font-weight:900; font-size:0.92rem; color:#0f172a;">📑 官方成绩终审核准签章栏（校方存档联）</div>
+      <div style="font-size:0.78rem; color:#475569; margin-top:3px;">
+        兹确认本公报所载 2026 年度亚罗士打新民独立中学运动会全部 40 个比赛项目成绩、犯规/弃权判罚、最佳运动员及四色队伍最终总积分经核对无误。
+      </div>
+      <div class="sign-grid">
+        <div>
+          <div class="sign-line"></div>
+          <div>记录组 / 成绩统计负责人签章</div>
+        </div>
+        <div>
+          <div class="sign-line"></div>
+          <div>总裁判长 / 竞赛主任签章</div>
+        </div>
+        <div>
+          <div class="sign-line"></div>
+          <div>体育主任核准签章与日期</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      亚罗士打新民独立中学 2026 年度运动会成绩管理系统自动生成 · 线上永久存档：https://felixyu9722.github.io/sinmin-sports-2026/official-report.html
+    </div>
+  </main>
+
+  <script src="./js/core.js?v=20261202v12"></script>
+  <script>
+    (function () {
+      var S = window.SinMinSports;
+      var state = S.createDefaultState();
+      var currentFilter = 'all';
+      var currentQuery = '';
+
+      function teamBadge(tid) {
+        var id = S.normalizeTeamId(tid);
+        var t = S.TEAMS[id];
+        return '<span class="team-tag t-' + id + '">● ' + S.escapeHtml(t.name) + '</span>';
+      }
+
+      function groupBadge(grp) {
+        var div = S.getDivisionLabel(grp);
+        var cls = div === '高中' ? 'grp-senior' : (div === '全校公开' ? 'grp-open' : 'grp-junior');
+        var label = grp === '公开' ? '全校公开' : (div + ' · ' + grp);
+        return '<span class="grp-pill ' + cls + '">' + S.escapeHtml(label) + '</span>';
+      }
+
+      function buildFieldTrialsText(entry, ev) {
+        if (ev.type !== 'field') return '';
+        if (ev.name && ev.name.indexOf('跳高') !== -1) {
+          return entry.note ? ('<div class="field-trials">跃高记录：' + S.escapeHtml(entry.note) + '</div>') : '';
+        }
+        var arr = [entry.attempt1, entry.attempt2, entry.attempt3, entry.attempt4, entry.attempt5, entry.attempt6]
+          .map(function (v) { return String(v || '').trim(); });
+        if (!arr.some(Boolean)) return '';
+        var labeled = arr.map(function (v, i) { return v ? ('试' + (i + 1) + ': ' + v) : ''; }).filter(Boolean);
+        return '<div class="field-trials">' + S.escapeHtml(labeled.join(' ｜ ')) + '</div>';
+      }
+
+      function renderAll(forceShowAll) {
+        var standings = S.computeStandings(state);
+        var totalEvents = (state.events || []).length;
+        var finishedEvents = (state.events || []).filter(function (e) { return e.status === 'finished'; }).length;
+        var champ = standings.rankedTeams[0];
+        var totalPhysical = standings.rankedTeams.reduce(function (acc, t) { return acc + (t.physicalMedals || 0); }, 0);
+        var totalGolds = standings.rankedTeams.reduce(function (acc, t) { return acc + (t.gold || 0); }, 0);
+
+        document.getElementById('meta-completed-count').textContent = finishedEvents + ' / ' + totalEvents + ' 项（' + Math.round((finishedEvents / Math.max(1, totalEvents)) * 100) + '% 完赛）';
+
+        document.getElementById('kpi-grid').innerHTML = (
+          '<div class="kpi-card champ">' +
+            '<div class="kpi-val">🏆 ' + S.escapeHtml(champ ? champ.name : '-') + ' ' + (champ ? champ.points : 0) + '分</div>' +
+            '<div class="kpi-label">2026 全场总冠军</div>' +
+          '</div>' +
+          '<div class="kpi-card">' +
+            '<div class="kpi-val">' + finishedEvents + ' / ' + totalEvents + ' 项</div>' +
+            '<div class="kpi-label">总赛项完赛率（前期17 + 正日23）</div>' +
+          '</div>' +
+          '<div class="kpi-card">' +
+            '<div class="kpi-val">' + totalGolds + ' 金</div>' +
+            '<div class="kpi-label">产生金牌总数</div>' +
+          '</div>' +
+          '<div class="kpi-card">' +
+            '<div class="kpi-val">' + totalPhysical + ' 面</div>' +
+            '<div class="kpi-label">实发实体奖牌总计</div>' +
+          '</div>'
+        );
+
+        document.getElementById('standings-table').innerHTML = (
+          '<thead><tr>' +
+            '<th class="num" style="width:72px;">最终名次</th>' +
+            '<th>色队</th>' +
+            '<th class="num">最终总积分</th>' +
+            '<th class="num">🥇 金牌</th>' +
+            '<th class="num">🥈 银牌</th>' +
+            '<th class="num">🥉 铜牌</th>' +
+            '<th class="num">奖牌项目总计</th>' +
+            '<th class="num">实发实体奖牌数</th>' +
+          '</tr></thead>' +
+          '<tbody>' +
+          standings.rankedTeams.map(function (t) {
+            var rankText = t.rank === 1 ? '🏆 第 1 名（总冠军）' : (t.rank === 2 ? '🥈 第 2 名（总亚军）' : (t.rank === 3 ? '🥉 第 3 名（总季军）' : '第 4 名'));
+            return (
+              '<tr style="' + (t.rank === 1 ? 'background:#fefce8;' : '') + '">' +
+                '<td class="num"><strong>' + rankText + '</strong></td>' +
+                '<td>' + teamBadge(t.id) + '</td>' +
+                '<td class="num mono" style="font-size:1rem;">' + t.points + ' 分</td>' +
+                '<td class="num mono">' + t.gold + '</td>' +
+                '<td class="num mono">' + t.silver + '</td>' +
+                '<td class="num mono">' + t.bronze + '</td>' +
+                '<td class="num mono">' + (t.gold + t.silver + t.bronze) + '</td>' +
+                '<td class="num mono"><strong>' + t.physicalMedals + ' 面</strong></td>' +
+              '</tr>'
+            );
+          }).join('') +
+          '</tbody>'
+        );
+
+        var mvpOrder = ['男甲', '女甲', '男乙', '女乙'];
+        document.getElementById('mvp-table').innerHTML = (
+          '<thead><tr>' +
+            '<th>组别</th><th>编号</th><th>最佳运动员姓名</th><th>班级</th><th>色队</th><th class="num">个人金牌数</th><th>夺金项目明细</th>' +
+          '</tr></thead>' +
+          '<tbody>' +
+          mvpOrder.map(function (grp) {
+            var info = standings.bestAthletes[grp];
+            var leaders = (info && info.leaders) || [];
+            if (leaders.length === 0) {
+              return '<tr><td>' + groupBadge(grp) + '</td><td colspan="6" style="color:#64748b;">暂无</td></tr>';
+            }
+            return leaders.map(function (a) {
+              return (
+                '<tr>' +
+                  '<td>' + groupBadge(grp) + '</td>' +
+                  '<td class="mono">' + S.escapeHtml(a.bib) + '</td>' +
+                  '<td><strong>' + S.escapeHtml(a.name) + '</strong></td>' +
+                  '<td>' + S.escapeHtml(a.className || '-') + '</td>' +
+                  '<td>' + teamBadge(a.team) + '</td>' +
+                  '<td class="num mono"><strong>🥇 ' + a.golds + ' 金</strong></td>' +
+                  '<td>' + S.escapeHtml((a.events || []).join('、')) + '</td>' +
+                '</tr>'
+              );
+            }).join('');
+          }).join('') +
+          '</tbody>'
+        );
+
+        var q = currentQuery.trim().toLowerCase();
+        var filtered = (state.events || []).filter(function (ev) {
+          if (!forceShowAll) {
+            if (currentFilter === '02/12' && S.getEventDayBucket(ev) !== '02/12') return false;
+            if (currentFilter === 'early' && S.getEventDayBucket(ev) === '02/12') return false;
+            if (currentFilter === 'senior' && S.getDivisionLabel(ev.group) !== '高中') return false;
+            if (currentFilter === 'junior' && S.getDivisionLabel(ev.group) !== '初中') return false;
+            if (currentFilter === 'team' && !ev.isTeam) return false;
+            if (q) {
+              var evText = (ev.group + ' ' + ev.name + ' ' + (ev.scheduleTime || '')).toLowerCase();
+              var hitEntry = (ev.finalEntries || []).some(function (x) {
+                return ((x.bib || '') + ' ' + (x.name || '') + ' ' + (x.className || '')).toLowerCase().indexOf(q) !== -1;
+              });
+              if (evText.indexOf(q) === -1 && !hitEntry) return false;
+            }
+          }
+          return true;
+        });
+
+        var eventsHtml = filtered.map(function (ev, idx) {
+          var computed = S.calculateEntries(ev.finalEntries || [], ev, true);
+          var scoreRule = ev.isTeam ? '团体赛 10-7-5-3-1' : '个人赛 7-5-3-2-1';
+          return (
+            '<article class="event-block">' +
+              '<div class="event-head">' +
+                '<div class="event-title-left">' +
+                  '<span class="mono" style="color:#64748b;">#' + (idx + 1) + '</span>' +
+                  groupBadge(ev.group) +
+                  '<span>' + S.escapeHtml(ev.name) + '</span>' +
+                '</div>' +
+                '<div class="event-meta-right">' +
+                  S.escapeHtml((ev.scheduleTime || '') + ' ｜ ' + scoreRule + ' ｜ 实发奖牌 ' + (ev.physicalMedalCount || 1) + ' 面/队') +
+                '</div>' +
+              '</div>' +
+              '<table>' +
+                '<thead><tr>' +
+                  '<th class="num" style="width:58px;">名次</th>' +
+                  '<th class="num" style="width:50px;">道/序</th>' +
+                  '<th style="width:68px;">编号</th>' +
+                  '<th>选手 / 队伍</th>' +
+                  '<th style="width:82px;">班级</th>' +
+                  '<th style="width:76px;">色队</th>' +
+                  '<th>最终成绩' + (ev.type === 'field' ? '（含试掷/跃高记录）' : '') + '</th>' +
+                  '<th class="num" style="width:58px;">得分</th>' +
+                  '<th>状态 / 备注</th>' +
+                '</tr></thead>' +
+                '<tbody>' +
+                computed.map(function (entry) {
+                  var rankCell = entry.rank === 1 ? '🥇 1'
+                    : (entry.rank === 2 ? '🥈 2'
+                      : (entry.rank === 3 ? '🥉 3'
+                        : (entry.rank ? String(entry.rank) : '—')));
+                  if (entry.isTied && entry.rank) rankCell += ' (并)';
+                  var stBadge = '';
+                  if (entry.status === 'DQ') stBadge = '<span class="status-dq">DQ 犯规</span> ';
+                  else if (entry.status === 'DNS') stBadge = '<span class="status-dns">DNS 弃权</span> ';
+                  else if (entry.status === 'NM') stBadge = '<span class="status-dns">NM 无成绩</span> ';
+                  else if (entry.status === 'DNF') stBadge = '<span class="status-dns">DNF 未完赛</span> ';
+                  if (entry.isRecord) stBadge += '<span class="status-nr">破大会纪录</span> ';
+                  var noteText = (ev.type === 'field' && ev.name && ev.name.indexOf('跳高') !== -1) ? '' : (entry.note || '');
+                  return (
+                    '<tr style="' + (entry.rank === 1 ? 'background:#fffbeb;' : '') + '">' +
+                      '<td class="num"><strong>' + rankCell + '</strong></td>' +
+                      '<td class="num mono">' + (entry.lane || '-') + '</td>' +
+                      '<td class="mono">' + S.escapeHtml(entry.bib || '-') + '</td>' +
+                      '<td><strong>' + S.escapeHtml(entry.name) + '</strong></td>' +
+                      '<td>' + S.escapeHtml(entry.className || '-') + '</td>' +
+                      '<td>' + teamBadge(entry.team) + '</td>' +
+                      '<td><span class="mono">' + S.escapeHtml(S.formatMarkDisplay(entry, ev)) + '</span>' + buildFieldTrialsText(entry, ev) + '</td>' +
+                      '<td class="num mono" style="color:' + (entry.points > 0 ? '#15803d' : '#94a3b8') + ';">' + (entry.points > 0 ? ('+' + entry.points) : '0') + '</td>' +
+                      '<td>' + stBadge + S.escapeHtml(noteText) + (stBadge || noteText ? '' : '<span style="color:#94a3b8;">-</span>') + '</td>' +
+                    '</tr>'
+                  );
+                }).join('') +
+                '</tbody>' +
+              '</table>' +
+            '</article>'
+          );
+        }).join('');
+        document.getElementById('all-events-container').innerHTML = eventsHtml || '<div style="padding:20px; text-align:center; color:#64748b;">未找到匹配的比赛项目</div>';
+
+        document.getElementById('medals-audit-table').innerHTML = (
+          '<thead><tr>' +
+            '<th class="num" style="width:42px;">序</th><th>已完赛项目</th><th class="num">每队奖牌数</th>' +
+            '<th class="num">🔴 红队</th><th class="num">🟡 黄队</th><th class="num">🔵 蓝队</th><th class="num">🟢 青队</th>' +
+          '</tr></thead>' +
+          '<tbody>' +
+          standings.physicalBreakdown.map(function (row, idx) {
+            return (
+              '<tr>' +
+                '<td class="num mono">' + (idx + 1) + '</td>' +
+                '<td><strong>' + S.escapeHtml(row.eventName) + '</strong></td>' +
+                '<td class="num mono">' + row.multiplier + ' 面/队</td>' +
+                '<td class="num mono">' + (row.red || '-') + '</td>' +
+                '<td class="num mono">' + (row.yellow || '-') + '</td>' +
+                '<td class="num mono">' + (row.blue || '-') + '</td>' +
+                '<td class="num mono">' + (row.green || '-') + '</td>' +
+              '</tr>'
+            );
+          }).join('') +
+          '<tr style="background:#f1f5f9; font-weight:900;">' +
+            '<td colspan="3" style="text-align:right;">全校实发实体奖牌总计（共 ' + totalPhysical + ' 面）：</td>' +
+            '<td class="num mono" style="color:#b91c1c;">' + standings.teamsMap.red.physicalMedals + ' 面</td>' +
+            '<td class="num mono" style="color:#a16207;">' + standings.teamsMap.yellow.physicalMedals + ' 面</td>' +
+            '<td class="num mono" style="color:#1d4ed8;">' + standings.teamsMap.blue.physicalMedals + ' 面</td>' +
+            '<td class="num mono" style="color:#15803d;">' + standings.teamsMap.green.physicalMedals + ' 面</td>' +
+          '</tr>' +
+          '</tbody>'
+        );
+      }
+
+      document.getElementById('event-filter-pills').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-filter]');
+        if (!btn) return;
+        currentFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('#event-filter-pills .fpill').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        renderAll(false);
+      });
+
+      document.getElementById('event-search-input').addEventListener('input', function () {
+        currentQuery = this.value;
+        renderAll(false);
+      });
+
+      document.getElementById('btn-print-pdf').addEventListener('click', function () {
+        renderAll(true);
+        setTimeout(function () { window.print(); }, 80);
+      });
+      window.addEventListener('afterprint', function () { renderAll(false); });
+
+      document.getElementById('btn-export-xlsx').addEventListener('click', function () {
+        try {
+          S.exportStateToExcel(state);
+        } catch (err) {
+          alert('导出 Excel 失败：' + err.message);
+        }
+      });
+
+      renderAll(false);
+      S.fetchFromRemoteStateJson('', state, true, false).then(function (res) {
+        if (res && res.updated && res.state) {
+          state = res.state;
+          renderAll(false);
+        }
+      }).catch(function () {});
+    })();
+  </script>
+</body>
+
+</html>

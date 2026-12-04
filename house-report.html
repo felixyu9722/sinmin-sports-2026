@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>亚罗士打新民独立中学 2026 运动会 · 色队负责老师专属战绩与复盘报告</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm 12mm 14mm 12mm;
+    }
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --soft: #f8fafc;
+      --accent: #b45309;
+      --accent-bg: #fefce8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: #e2e8f0;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.28);
+    }
+    .toolbar-left {
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .tbtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .tbtn:hover { background: #334155; }
+    .tbtn.primary { background: #b91c1c; border-color: #ef4444; }
+    .tbtn.emerald { background: #047857; border-color: #10b981; }
+    .tbtn.gold { background: #b45309; border-color: #f59e0b; }
+
+    .paper {
+      max-width: 1060px;
+      margin: 18px auto 40px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.14);
+      padding: 24px 30px 34px;
+    }
+
+    .house-switcher {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .house-tab {
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.14s, box-shadow 0.14s, border-color 0.14s;
+      min-width: 0;
+    }
+    .house-tab:hover { transform: translateY(-1px); }
+    .house-tab.is-active {
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    }
+    .house-tab.tab-red.is-active { border-color: #dc2626; background: #fef2f2; }
+    .house-tab.tab-yellow.is-active { border-color: #ca8a04; background: #fefce8; }
+    .house-tab.tab-blue.is-active { border-color: #2563eb; background: #eff6ff; }
+    .house-tab.tab-green.is-active { border-color: #16a34a; background: #f0fdf4; }
+    .house-tab-name { font-size: 1.02rem; font-weight: 900; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .house-tab-meta { font-size: 0.76rem; color: #475569; margin-top: 2px; font-weight: 600; }
+
+    .doc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 22px 24px;
+      border-radius: 14px;
+      background-color: #0f172a;
+      background-size: cover;
+      background-position: center;
+      border: 2px solid var(--accent);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+      color: #ffffff;
+      margin-bottom: 16px;
+    }
+    .doc-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .doc-brand img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 4px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+    .doc-title {
+      margin: 0 0 3px;
+      font-size: 1.42rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+    }
+    .doc-sub {
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+    .doc-meta {
+      text-align: right;
+      font-size: 0.8rem;
+      color: #f1f5f9;
+      line-height: 1.65;
+      background: rgba(9, 14, 28, 0.52);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(4px);
+    }
+    .doc-meta code {
+      color: #fde047;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 8px;
+      background: var(--soft);
+      text-align: center;
+      min-width: 0;
+    }
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    h2.sec-title {
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 20px 0 10px;
+      padding: 5px 12px;
+      border-left: 5px solid var(--accent);
+      background: #f8fafc;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .bd-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #ffffff;
+      text-align: center;
+      min-width: 0;
+    }
+    .bd-title { font-size: 0.78rem; font-weight: 800; color: #334155; margin-bottom: 4px; }
+    .bd-pts { font-size: 1.28rem; font-weight: 900; color: var(--accent); }
+    .bd-medals { font-size: 0.74rem; color: #475569; margin-top: 3px; }
+
+    .split-note {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: #334155;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .fpill {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fpill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .search-input {
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      min-width: 200px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 800;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+    .num { text-align: center; font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+    .badge-dq { background: #fee2e2; color: #b91c1c; padding: 1px 6px; border-radius: 4px; font-weight: 800; font-size: 0.72rem; }
+    .badge-dns { background: #f1f5f9; color: #64748b; padding: 1px 6px; border-radius: 4px; font-weight: 700; font-size: 0.72rem; }
+    .badge-mvp { background: #fef08a; color: #854d0e; padding: 1px 6px; border-radius: 4px; font-weight: 800; font-size: 0.7rem; }
+
+    .alert-box {
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      font-size: 0.82rem;
+      color: #7f1d1d;
+      margin-bottom: 14px;
+    }
+    .alert-box.ok {
+      border-color: #86efac;
+      background: #f0fdf4;
+      color: #166534;
+    }
+    .ev-chip {
+      display: inline-block;
+      margin: 2px 4px 2px 0;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+    .ev-chip.gold { background: #fef9c3; border-color: #fde047; color: #854d0e; font-weight: 700; }
+    .ev-chip.silver { background: #f1f5f9; border-color: #cbd5e1; color: #334155; font-weight: 700; }
+    .ev-chip.bronze { background: #ffedd5; border-color: #fdba74; color: #9a3412; font-weight: 700; }
+    .ev-chip.warn { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: #64748b;
+    }
+
+    @media (max-width: 860px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .house-switcher { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .paper { margin: 8px; padding: 14px 12px 24px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .doc-meta { text-align: left; }
+      .doc-title { font-size: 1.15rem; }
+      .search-input { width: 100%; min-width: 0; }
+    }
+    @media print {
+      body { background: #ffffff; font-size: 10.2px; }
+      .no-print { display: none !important; }
+      .paper { max-width: 100%; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+      .doc-header { background: #ffffff !important; color: #0f172a !important; box-shadow: none !important; padding: 10px 14px !important; }
+      .doc-title { color: var(--accent) !important; text-shadow: none !important; }
+      .doc-sub, .doc-meta, .doc-meta code { color: #334155 !important; background: transparent !important; border: none !important; padding: 0 !important; }
+      th, td { padding: 4px 6px; font-size: 9.5px; }
+      .page-break-print { page-break-before: always; break-before: page; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="toolbar no-print">
+    <div class="toolbar-left">
+      <span>🎯 新民独立中学 2026 运动会 · 色队负责老师专属报告</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="tbtn primary" id="btn-print-house">🖨️ 打印 / 另存本队 PDF</button>
+      <button type="button" class="tbtn emerald" id="btn-export-house-xlsx">📥 导出本队 Excel (.xlsx)</button>
+      <a href="./official-report.html" class="tbtn">📋 主任完整公报</a>
+      <a href="./summary.html" class="tbtn gold">🏆 师生荣耀战报</a>
+      <a href="./index.html" class="tbtn">⬅ 返回首页</a>
+    </div>
+  </header>
+
+  <main class="paper">
+    <!-- 顶部四色队大切换卡 -->
+    <section class="house-switcher no-print" id="house-switcher" aria-label="选择色队"></section>
+
+    <!-- 本队报告抬头 -->
+    <section class="doc-header" id="house-header"></section>
+
+    <!-- 本队 6 项核心指标 -->
+    <section class="kpi-grid" id="house-kpis"></section>
+
+    <!-- 模块 1：得分结构分析 -->
+    <h2 class="sec-title">一、本队得分结构分析（按组别与赛项拆解 · 供明年训练参考）</h2>
+    <div class="breakdown-grid" id="house-breakdown"></div>
+    <div class="split-note" id="house-split-note"></div>
+
+    <!-- 模块 2：本队全体出赛学生个人战绩与贡献榜 -->
+    <h2 class="sec-title">二、本队全体出赛学生个人战绩与贡献榜（按个人得分由高至低 · 便于课外活动加分与表扬）</h2>
+    <div class="filter-row no-print">
+      <div class="pill-row" id="athlete-group-pills">
+        <button type="button" class="fpill active" data-ag="all">全部组别</button>
+        <button type="button" class="fpill" data-ag="男甲">高中·男甲</button>
+        <button type="button" class="fpill" data-ag="女甲">高中·女甲</button>
+        <button type="button" class="fpill" data-ag="男乙">初中·男乙</button>
+        <button type="button" class="fpill" data-ag="女乙">初中·女乙</button>
+      </div>
+      <input type="search" id="athlete-search" class="search-input" placeholder="🔍 搜索本队学生姓名、班级或编号..." />
+    </div>
+    <div class="table-wrap">
+      <table id="house-athletes-table"></table>
+    </div>
+
+    <!-- 模块 3：本队团体赛成绩与 DQ/DNS 复盘 -->
+    <h2 class="sec-title page-break-print">三、本队团体赛战绩（接力 & 拔河）与异常状况（DQ / DNS）复盘</h2>
+    <div id="house-issues-box"></div>
+    <div class="table-wrap">
+      <table id="house-team-events-table"></table>
+    </div>
+
+    <!-- 模块 4：本队全 40 项参赛与得分完整明细 -->
+    <h2 class="sec-title page-break-print">四、本队全部 40 项参赛与得分明细总表</h2>
+    <div class="table-wrap">
+      <table id="house-all-events-table"></table>
+    </div>
+
+    <div class="footer-note" id="house-footer-note"></div>
+  </main>
+
+  <script src="./js/core.js?v=20261202v12"></script>
+  <script>
+    (function () {
+      var S = window.SinMinSports;
+      var state = S.createDefaultState();
+
+      var HOUSE_THEMES = {
+        red:    { accent: '#b91c1c', bg: '#fef2f2', emoji: '🔴', venue: '太阳能停车场', captains: '罗弘富、陈慧文' },
+        yellow: { accent: '#a16207', bg: '#fefce8', emoji: '🟡', venue: '羽球场',       captains: '邱嘉旭、张紫微' },
+        blue:   { accent: '#1d4ed8', bg: '#eff6ff', emoji: '🔵', venue: '篮球场',       captains: '林靖翔、黄宇洁' },
+        green:  { accent: '#15803d', bg: '#f0fdf4', emoji: '🟢', venue: '宿舍前台阶',   captains: '朱俊亿、蔡子仪' }
+      };
+
+      var activeTeam = 'yellow';
+      var athleteGroupFilter = 'all';
+      var athleteSearch = '';
+
+      try {
+        var qp = new URLSearchParams(window.location.search).get('team');
+        if (qp && HOUSE_THEMES[qp]) activeTeam = qp;
+      } catch (e) {}
+
+      function buildHouseReportData(tid) {
+        var standings = S.computeStandings(state);
+        var teamInfo = standings.teamsMap[tid];
+        var mvpBibs = {};
+        ['男甲', '女甲', '男乙', '女乙'].forEach(function (g) {
+          var info = standings.bestAthletes[g];
+          if (info && info.leaders) {
+            info.leaders.forEach(function (a) { mvpBibs[a.bib] = g; });
+          }
+        });
+
+        var divStats = {
+          '男甲': { points: 0, gold: 0, silver: 0, bronze: 0, entries: 0 },
+          '女甲': { points: 0, gold: 0, silver: 0, bronze: 0, entries: 0 },
+          '男乙': { points: 0, gold: 0, silver: 0, bronze: 0, entries: 0 },
+          '女乙': { points: 0, gold: 0, silver: 0, bronze: 0, entries: 0 },
+          '团体': { points: 0, gold: 0, silver: 0, bronze: 0, entries: 0 }
+        };
+
+        var athletesMap = {};
+        var teamEventsRows = [];
+        var allEventRows = [];
+        var issuesList = [];
+        var individualPts = 0;
+        var teamPts = 0;
+        var totalStarts = 0;
+        var dqCount = 0;
+        var dnsCount = 0;
+
+        (state.events || []).forEach(function (ev, evIdx) {
+          var comp = S.calculateEntries(ev.finalEntries || [], ev, true);
+          var mine = comp.filter(function (x) { return S.normalizeTeamId(x.team) === tid; });
+
+          var evPts = 0;
+          var evSummaryParts = [];
+
+          mine.forEach(function (entry) {
+            totalStarts++;
+            var pts = entry.points || 0;
+            evPts += pts;
+
+            var bucketKey = ev.isTeam ? '团体' : (divStats[ev.group] ? ev.group : '团体');
+            divStats[bucketKey].points = Math.round((divStats[bucketKey].points + pts) * 100) / 100;
+            divStats[bucketKey].entries++;
+            if (entry.rank === 1) divStats[bucketKey].gold++;
+            else if (entry.rank === 2) divStats[bucketKey].silver++;
+            else if (entry.rank === 3) divStats[bucketKey].bronze++;
+
+            if (ev.isTeam) teamPts = Math.round((teamPts + pts) * 100) / 100;
+            else individualPts = Math.round((individualPts + pts) * 100) / 100;
+
+            if (entry.status === 'DQ') {
+              dqCount++;
+              issuesList.push({ type: 'DQ', eventName: ev.group + ' ' + ev.name, who: entry.name + (entry.bib ? (' (' + entry.bib + ')') : ''), note: entry.note || '犯规取消成绩' });
+            } else if (entry.status === 'DNS') {
+              dnsCount++;
+              issuesList.push({ type: 'DNS', eventName: ev.group + ' ' + ev.name, who: entry.name + (entry.bib ? (' (' + entry.bib + ')') : ''), note: entry.note || '弃权未出赛' });
+            }
+
+            var markStr = S.formatMarkDisplay(entry, ev);
+            var rankLabel = entry.rank === 1 ? '🥇第1名' : (entry.rank === 2 ? '🥈第2名' : (entry.rank === 3 ? '🥉第3名' : (entry.rank ? ('第' + entry.rank + '名') : (entry.status || '-'))));
+            evSummaryParts.push(
+              (ev.isTeam ? '' : (entry.name + ' ')) + rankLabel + (markStr && markStr !== '-' ? (' (' + markStr + ')') : '') + (pts > 0 ? (' +' + pts + '分') : '')
+            );
+
+            if (ev.isTeam) {
+              teamEventsRows.push({
+                eventName: (ev.group === '公开' ? '全校公开' : ev.group) + ' · ' + ev.name,
+                schedule: ev.scheduleTime || '',
+                rank: entry.rank,
+                rankLabel: rankLabel,
+                mark: markStr,
+                points: pts,
+                medals: (entry.rank && entry.rank <= 3) ? (ev.physicalMedalCount || 4) : 0,
+                status: entry.status,
+                note: entry.note || ''
+              });
+            } else {
+              var aKey = (entry.bib || entry.name);
+              if (!athletesMap[aKey]) {
+                athletesMap[aKey] = {
+                  bib: entry.bib || '-',
+                  name: entry.name,
+                  className: entry.className || '',
+                  group: entry.group || ev.group,
+                  points: 0,
+                  gold: 0,
+                  silver: 0,
+                  bronze: 0,
+                  isMvp: !!mvpBibs[entry.bib],
+                  items: []
+                };
+              }
+              var a = athletesMap[aKey];
+              if (!a.className && entry.className) a.className = entry.className;
+              a.points = Math.round((a.points + pts) * 100) / 100;
+              if (entry.rank === 1) a.gold++;
+              else if (entry.rank === 2) a.silver++;
+              else if (entry.rank === 3) a.bronze++;
+              a.items.push({
+                eventName: ev.name,
+                rank: entry.rank,
+                rankLabel: rankLabel,
+                mark: markStr,
+                points: pts,
+                status: entry.status,
+                note: entry.note || ''
+              });
+            }
+          });
+
+          allEventRows.push({
+            idx: evIdx + 1,
+            schedule: ev.scheduleTime || '',
+            group: ev.group === '公开' ? '全校公开' : ev.group,
+            name: ev.name,
+            isTeam: !!ev.isTeam,
+            count: mine.length,
+            summary: evSummaryParts.length > 0 ? evSummaryParts.join(' ； ') : '本队无选手进入决赛 / 未参赛',
+            points: Math.round(evPts * 100) / 100
+          });
+        });
+
+        var athletes = Object.keys(athletesMap).map(function (k) { return athletesMap[k]; });
+        athletes.sort(function (a, b) {
+          return (b.points - a.points) || (b.gold - a.gold) || (b.silver - a.silver) || (b.bronze - a.bronze) || String(a.bib).localeCompare(String(b.bib));
+        });
+
+        return {
+          standings: standings,
+          teamInfo: teamInfo,
+          divStats: divStats,
+          individualPts: individualPts,
+          teamPts: teamPts,
+          totalStarts: totalStarts,
+          dqCount: dqCount,
+          dnsCount: dnsCount,
+          athletes: athletes,
+          teamEventsRows: teamEventsRows,
+          allEventRows: allEventRows,
+          issuesList: issuesList
+        };
+      }
+
+      function renderPage(forceAllAthletes) {
+        var theme = HOUSE_THEMES[activeTeam];
+        document.documentElement.style.setProperty('--accent', theme.accent);
+        document.documentElement.style.setProperty('--accent-bg', theme.bg);
+
+        var data = buildHouseReportData(activeTeam);
+        var standings = data.standings;
+        var t = data.teamInfo;
+
+        // 顶部四色队切换卡
+        var order = ['yellow', 'green', 'red', 'blue'];
+        document.getElementById('house-switcher').innerHTML = order.map(function (tid) {
+          var ti = standings.teamsMap[tid];
+          var th = HOUSE_THEMES[tid];
+          return (
+            '<button type="button" class="house-tab tab-' + tid + (tid === activeTeam ? ' is-active' : '') + '" data-pick-team="' + tid + '">' +
+              '<div class="house-tab-name" style="color:' + th.accent + ';">' +
+                '<span>' + th.emoji + ' ' + S.escapeHtml(ti.name) + '</span>' +
+                '<span style="font-size:0.84rem;">第 ' + ti.rank + ' 名</span>' +
+              '</div>' +
+              '<div class="house-tab-meta">' + ti.points + ' 分 · 🥇' + ti.gold + ' 🥈' + ti.silver + ' 🥉' + ti.bronze + '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        // 抬头（动态套用当前色队专属主题横幅图）
+        var rankWord = t.rank === 1 ? '🏆 全场总冠军' : (t.rank === 2 ? '🥈 全场总亚军' : (t.rank === 3 ? '🥉 全场总季军' : '全场第 4 名'));
+        var headerEl = document.getElementById('house-header');
+        headerEl.style.backgroundImage = 'linear-gradient(95deg, rgba(9,14,28,0.74) 0%, rgba(9,14,28,0.36) 100%), url(\'./assets/house-' + activeTeam + '.jpg\')';
+        headerEl.innerHTML = (
+          '<div class="doc-brand">' +
+            '<img src="./Sin Min Logo.png" alt="校徽" />' +
+            '<div>' +
+              '<h1 class="doc-title">' + theme.emoji + ' ' + S.escapeHtml(t.name) + ' · 2026 年度运动会专属战绩与复盘报告</h1>' +
+              '<div class="doc-sub">亚罗士打新民独立中学 · 色队负责老师专属档案（含全员贡献榜与复盘明细）</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="doc-meta">' +
+            '<div><strong>最终名次：</strong>' + rankWord + '（<strong>' + t.points + ' 分</strong>）</div>' +
+            '<div><strong>正/副队长：</strong>' + S.escapeHtml(theme.captains) + ' ｜ <strong>集合区：</strong>' + S.escapeHtml(theme.venue) + '</div>' +
+            '<div><strong>直达链接：</strong><code>house-report.html?team=' + activeTeam + '</code></div>' +
+          '</div>'
+        );
+
+        // 6 KPI
+        document.getElementById('house-kpis').innerHTML = (
+          '<div class="kpi-card"><div class="kpi-val" style="color:' + theme.accent + ';">' + t.points + ' 分</div><div class="kpi-label">最终总积分 (第' + t.rank + '名)</div></div>' +
+          '<div class="kpi-card"><div class="kpi-val">🥇' + t.gold + ' 🥈' + t.silver + ' 🥉' + t.bronze + '</div><div class="kpi-label">金 / 银 / 铜牌项次</div></div>' +
+          '<div class="kpi-card"><div class="kpi-val">' + t.physicalMedals + ' 面</div><div class="kpi-label">实领实体奖牌</div></div>' +
+          '<div class="kpi-card"><div class="kpi-val">' + data.athletes.length + ' 人</div><div class="kpi-label">个人赛出赛人数</div></div>' +
+          '<div class="kpi-card"><div class="kpi-val">' + data.totalStarts + ' 次</div><div class="kpi-label">全队出赛总人次</div></div>' +
+          '<div class="kpi-card"><div class="kpi-val" style="color:' + (data.dqCount + data.dnsCount > 0 ? '#b91c1c' : '#15803d') + ';">' + data.dqCount + ' / ' + data.dnsCount + '</div><div class="kpi-label">犯规(DQ) / 弃权(DNS)</div></div>'
+        );
+
+        // 得分结构
+        var keys = [
+          { k: '男甲', label: '高中 · 男甲 (个人)' },
+          { k: '女甲', label: '高中 · 女甲 (个人)' },
+          { k: '男乙', label: '初中 · 男乙 (个人)' },
+          { k: '女乙', label: '初中 · 女乙 (个人)' },
+          { k: '团体', label: '接力 & 拔河 (团体)' }
+        ];
+        document.getElementById('house-breakdown').innerHTML = keys.map(function (it) {
+          var s = data.divStats[it.k];
+          return (
+            '<div class="bd-card">' +
+              '<div class="bd-title">' + it.label + '</div>' +
+              '<div class="bd-pts">' + s.points + ' 分</div>' +
+              '<div class="bd-medals">🥇' + s.gold + ' 🥈' + s.silver + ' 🥉' + s.bronze + ' · ' + s.entries + '人次</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        var indPct = t.points > 0 ? Math.round((data.individualPts / t.points) * 100) : 0;
+        var teamPct = t.points > 0 ? (100 - indPct) : 0;
+        document.getElementById('house-split-note').innerHTML =
+          '<span>📌 <strong>个人赛总得分：</strong>' + data.individualPts + ' 分（占 ' + indPct + '%）</span>' +
+          '<span>🤝 <strong>团体赛（接力+拔河）总得分：</strong>' + data.teamPts + ' 分（占 ' + teamPct + '%）</span>' +
+          '<span>💡 <strong>提示：</strong>本页可直接导出本队专属 Excel，方便负责老师填报课外活动/体育表现加分。</span>';
+
+        // 本队全体个人赛学生贡献榜
+        var q = athleteSearch.trim().toLowerCase();
+        var filteredAthletes = data.athletes.filter(function (a) {
+          if (!forceAllAthletes) {
+            if (athleteGroupFilter !== 'all' && a.group !== athleteGroupFilter) return false;
+            if (q && (a.bib + ' ' + a.name + ' ' + a.className + ' ' + a.group).toLowerCase().indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('house-athletes-table').innerHTML = (
+          '<thead><tr>' +
+            '<th class="num" style="width:44px;">序</th>' +
+            '<th style="width:62px;">编号</th>' +
+            '<th style="width:96px;">姓名</th>' +
+            '<th style="width:78px;">班级</th>' +
+            '<th style="width:58px;">组别</th>' +
+            '<th class="num" style="width:74px;">个人贡献分</th>' +
+            '<th class="num" style="width:94px;">奖牌统计</th>' +
+            '<th>个人参赛项目、名次与成绩明细</th>' +
+          '</tr></thead>' +
+          '<tbody>' +
+          (filteredAthletes.length === 0
+            ? '<tr><td colspan="8" style="text-align:center; padding:18px; color:#64748b;">未找到匹配的本队学生记录</td></tr>'
+            : filteredAthletes.map(function (a, idx) {
+              var chips = a.items.map(function (it) {
+                var cls = it.rank === 1 ? 'gold' : (it.rank === 2 ? 'silver' : (it.rank === 3 ? 'bronze' : (it.status === 'DQ' || it.status === 'DNS' ? 'warn' : '')));
+                return '<span class="ev-chip ' + cls + '">' + S.escapeHtml(it.eventName + '：' + it.rankLabel + (it.mark && it.mark !== '-' ? (' ' + it.mark) : '')) + '</span>';
+              }).join('');
+              return (
+                '<tr style="' + (a.isMvp ? 'background:#fefce8;' : '') + '">' +
+                  '<td class="num mono">' + (idx + 1) + '</td>' +
+                  '<td class="mono">' + S.escapeHtml(a.bib) + '</td>' +
+                  '<td><strong>' + S.escapeHtml(a.name) + '</strong>' + (a.isMvp ? ' <span class="badge-mvp">MVP</span>' : '') + '</td>' +
+                  '<td>' + S.escapeHtml(a.className || '-') + '</td>' +
+                  '<td>' + S.escapeHtml(a.group) + '</td>' +
+                  '<td class="num mono" style="color:#15803d; font-size:0.92rem;">+' + a.points + '</td>' +
+                  '<td class="num">' + (a.gold ? ('🥇' + a.gold + ' ') : '') + (a.silver ? ('🥈' + a.silver + ' ') : '') + (a.bronze ? ('🥉' + a.bronze) : '') + (!a.gold && !a.silver && !a.bronze ? '<span style="color:#94a3b8;">-</span>' : '') + '</td>' +
+                  '<td>' + chips + '</td>' +
+                '</tr>'
+              );
+            }).join('')) +
+          '</tbody>'
+        );
+
+        // 异常状况复盘
+        if (data.issuesList.length === 0) {
+          document.getElementById('house-issues-box').innerHTML =
+            '<div class="alert-box ok">✅ <strong>纪律与出勤满分！</strong> 本队在全部 40 个项目中零犯规（DQ）、零弃权（DNS）。</div>';
+        } else {
+          document.getElementById('house-issues-box').innerHTML =
+            '<div class="alert-box">' +
+              '<strong>⚠️ 本队犯规（DQ）与弃权（DNS）复盘清单（共 ' + data.issuesList.length + ' 项，供明年检录与训练改进参考）：</strong>' +
+              '<ul style="margin:6px 0 0; padding-left:18px;">' +
+              data.issuesList.map(function (iss) {
+                return '<li><span class="' + (iss.type === 'DQ' ? 'badge-dq' : 'badge-dns') + '">' + iss.type + '</span> <strong>' + S.escapeHtml(iss.eventName) + '</strong> — ' + S.escapeHtml(iss.who) + '（' + S.escapeHtml(iss.note) + '）</li>';
+              }).join('') +
+              '</ul>' +
+            '</div>';
+        }
+
+        // 团体赛表
+        document.getElementById('house-team-events-table').innerHTML = (
+          '<thead><tr>' +
+            '<th>团体项目（10 项）</th><th>赛程场次</th><th class="num">本队名次</th><th>成绩</th><th class="num">得分</th><th class="num">实领奖牌</th><th>状态 / 备注</th>' +
+          '</tr></thead>' +
+          '<tbody>' +
+          data.teamEventsRows.map(function (r) {
+            return (
+              '<tr style="' + (r.rank === 1 ? 'background:#fefce8;' : (r.status === 'DQ' ? 'background:#fef2f2;' : '')) + '">' +
+                '<td><strong>' + S.escapeHtml(r.eventName) + '</strong></td>' +
+                '<td style="color:#475569;">' + S.escapeHtml(r.schedule) + '</td>' +
+                '<td class="num"><strong>' + S.escapeHtml(r.rankLabel) + '</strong></td>' +
+                '<td class="mono">' + S.escapeHtml(r.mark) + '</td>' +
+                '<td class="num mono" style="color:' + (r.points > 0 ? '#15803d' : '#94a3b8') + ';">' + (r.points > 0 ? ('+' + r.points) : '0') + '</td>' +
+                '<td class="num mono">' + (r.medals > 0 ? (r.medals + ' 面') : '-') + '</td>' +
+                '<td>' + (r.status === 'DQ' ? '<span class="badge-dq">DQ</span> ' : (r.status === 'DNS' ? '<span class="badge-dns">DNS</span> ' : '')) + S.escapeHtml(r.note || '-') + '</td>' +
+              '</tr>'
+            );
+          }).join('') +
+          '</tbody>'
+        );
+
+        // 全 40 项总表
+        document.getElementById('house-all-events-table').innerHTML = (
+          '<thead><tr>' +
+            '<th class="num" style="width:40px;">序</th><th style="width:128px;">项目</th><th style="width:120px;">赛程</th><th>本队出赛与成绩明细</th><th class="num" style="width:68px;">本项得分</th>' +
+          '</tr></thead>' +
+          '<tbody>' +
+          data.allEventRows.map(function (r) {
+            return (
+              '<tr>' +
+                '<td class="num mono">' + r.idx + '</td>' +
+                '<td><strong>' + S.escapeHtml(r.group + ' ' + r.name) + '</strong></td>' +
+                '<td style="color:#64748b; font-size:0.75rem;">' + S.escapeHtml(r.schedule) + '</td>' +
+                '<td>' + S.escapeHtml(r.summary) + '</td>' +
+                '<td class="num mono" style="color:' + (r.points > 0 ? '#15803d' : '#94a3b8') + ';">' + (r.points > 0 ? ('+' + r.points) : '0') + '</td>' +
+              '</tr>'
+            );
+          }).join('') +
+          '</tbody>'
+        );
+
+        document.getElementById('house-footer-note').textContent =
+          '亚罗士打新民独立中学 2026 年度运动会 · ' + t.name + ' 专属教师报告 · 线上网址：https://felixyu9722.github.io/sinmin-sports-2026/house-report.html?team=' + activeTeam;
+      }
+
+      document.getElementById('house-switcher').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-pick-team]');
+        if (!btn) return;
+        activeTeam = btn.getAttribute('data-pick-team');
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.set('team', activeTeam);
+          window.history.replaceState({}, '', url.toString());
+        } catch (err) {}
+        renderPage(false);
+      });
+
+      document.getElementById('athlete-group-pills').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-ag]');
+        if (!btn) return;
+        athleteGroupFilter = btn.getAttribute('data-ag');
+        document.querySelectorAll('#athlete-group-pills .fpill').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        renderPage(false);
+      });
+
+      document.getElementById('athlete-search').addEventListener('input', function () {
+        athleteSearch = this.value;
+        renderPage(false);
+      });
+
+      document.getElementById('btn-print-house').addEventListener('click', function () {
+        renderPage(true);
+        setTimeout(function () { window.print(); }, 80);
+      });
+      window.addEventListener('afterprint', function () { renderPage(false); });
+
+      document.getElementById('btn-export-house-xlsx').addEventListener('click', function () {
+        if (!window.XLSX) { alert('Excel 导出组件加载中，请稍后再试'); return; }
+        var data = buildHouseReportData(activeTeam);
+        var tName = data.teamInfo.name;
+        var wb = window.XLSX.utils.book_new();
+
+        var sheet1 = data.athletes.map(function (a, i) {
+          return {
+            '序号': i + 1,
+            '编号': a.bib,
+            '姓名': a.name,
+            '班级': a.className || '',
+            '组别': a.group,
+            '是否MVP': a.isMvp ? '最佳运动员' : '',
+            '个人总贡献分': a.points,
+            '金牌': a.gold,
+            '银牌': a.silver,
+            '铜牌': a.bronze,
+            '参赛项目与成绩明细': a.items.map(function (it) { return it.eventName + ':' + it.rankLabel + '(' + it.mark + ')'; }).join(' ; ')
+          };
+        });
+        var sheet2 = data.allEventRows.map(function (r) {
+          return {
+            '序号': r.idx,
+            '组别': r.group,
+            '项目': r.name,
+            '赛程': r.schedule,
+            '本队出赛与成绩': r.summary,
+            '本项得分': r.points
+          };
+        });
+        window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(sheet1), tName + '学生个人战绩');
+        window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(sheet2), tName + '全40项明细');
+        window.XLSX.writeFile(wb, '2026新民独中运动会_' + tName + '教师专属战绩报告.xlsx');
+      });
+
+      renderPage(false);
+      S.fetchFromRemoteStateJson('', state, true, false).then(function (res) {
+        if (res && res.updated && res.state) {
+          state = res.state;
+          renderPage(false);
+        }
+      }).catch(function () {});
+    })();
+  </script>
+</body>
+
+</html>

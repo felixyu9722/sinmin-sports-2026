@@ -1,0 +1,12 @@
+# 保护本地原始备份、成绩单照片与 PDF 文档，不上传至公开 GitHub 仓库
+local_backup_student_directory/
+02-12 当天比赛成绩/
+成绩/
+运动会手册/
+*.jpeg
+*.pdf
+gemini_generated_video_*.mp4
+student-directory/data.xlsx
+student-directory/index.html
+.DS_Store
+Thumbs.db
